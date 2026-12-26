@@ -530,6 +530,28 @@ result shouldBe 5
 
 The code in the block shows only the happy path. The strategy defines how to handle the errors in a dedicated place.
 
+The `mapTo` infix type is an alias of `MapError`. With the alias, a `given` instance or a `using` clause reads as a sentence, in the same way as the `raises` infix type. The alias is an addition of this library. The yaes library does not have it. Import the alias from the `Raise` object:
+
+```scala 3
+import in.rcard.raise4s.Raise.MapError
+import in.rcard.raise4s.Raise.mapTo
+
+case class User(id: String)
+
+def findUser(id: String): User raises String = Raise.raise(s"User $id not found")
+
+def loadUser(id: String)(using String mapTo Int): User = findUser(id)
+
+val program: User raises Int = {
+  given (String mapTo Int) = MapError { _.length }
+  loadUser("42")
+}
+val result: Int | User = Raise.run(program)
+result shouldBe 17
+```
+
+The result is `17` because that is the length of the message `User 42 not found`.
+
 ### Tracing
 
 When the code raises a logical error, the library does not print any information about the error. For debugging, a trace of the error is sometimes useful. The library has a strategy with the name `TraceWith` that processes the error together with a stack trace. The stack trace shows where the code raised the error.
@@ -596,7 +618,7 @@ Version 0.5.0 is the last release with the old API. This document describes the 
 | `Strategies.anyRaised` | `Raise[Any]` |
 | `given Raise[E] = error => ...` | `given Raise[E] = new Raise.Unsafe[E] { def raise(error: => E): Nothing = ... }` |
 | `Strategies.MapError`: `given MapError[From, To] = error => ...` | `Raise.MapError`: `given MapError[From, To] = MapError { error => ... }` |
-| `From mapTo To` infix type | `MapError[From, To]` |
+| `From mapTo To` infix type from `Strategies` | The same `From mapTo To` infix type, an alias of `MapError[From, To]`, in the `Raise` object. Use `import in.rcard.raise4s.Raise.mapTo`. |
 | `Strategies.RecoverWith` and `Raise.recoverable` | `Raise.recover(block)(recoverWith)` |
 | `Strategies.TraceWith` and `Strategies.Traced` | `Raise.TraceWith` and `Raise.Traced` |
 | No equivalent | `Raise.nullable`, `Raise.ignore`, `Raise.onError`, `Raise.tapError`, `Raise.rethrowError`, `Raise.defaultTracing` |

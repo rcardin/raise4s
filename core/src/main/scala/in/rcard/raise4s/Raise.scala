@@ -572,6 +572,30 @@ object Raise {
       }
   }
 
+  /** Infix alias of [[MapError]]. It lets a `given` instance or a `using` clause read as a
+    * sentence, in the same way as the `raises` infix type.
+    *
+    * <h2>Example</h2>
+    * {{{
+    * import in.rcard.raise4s.Raise.{MapError, mapTo}
+    *
+    * def findUser(id: String): User raises String = Raise.raise(s"User $id not found")
+    *
+    * val program: User raises Int = {
+    *   given (String mapTo Int) = MapError { _.length }
+    *   findUser("42")
+    * }
+    * val result: Int | User = Raise.run(program)
+    * result shouldBe 17
+    * }}}
+    *
+    * @tparam From
+    *   The original error type
+    * @tparam To
+    *   The error type to map to
+    */
+  infix type mapTo[From, To] = MapError[From, To]
+
   extension [Error, A](either: Either[Error, A]) {
 
     /** Lifts an [[Either]] into the [[Raise]] context, and returns the value if the Either is a
