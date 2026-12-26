@@ -154,7 +154,6 @@ class RaiseSpec extends AsyncFlatSpec with Matchers {
       sideEffect = 2
     }
 
-    // Side effect before raise should happen, after raise should not
     sideEffect shouldBe 1
   }
 

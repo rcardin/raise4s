@@ -133,7 +133,6 @@ object accumulate {
       inline transform: A => (Raise[E] ?=> B)
   )(using raise: Raise[E]): NonEmptyList[B] = {
     val result = Raise.mapAccumulating(nonEmptyList.toList, Semigroup[E].combine)(transform)
-    // It's safe to call get here because we started from a non-empty list
     NonEmptyList.fromList(result).get
   }
 
@@ -234,7 +233,6 @@ object accumulate {
       inline transform: A => (Raise[E] ?=> B)
   )(using raise: Raise[NonEmptyList[E]]): NonEmptyList[B] = {
     val resultAsList = accumulate.mapAccumulating(nonEmptyList.toList)(transform)
-    // We know it's safe to call get here because we started from a non-empty list
     NonEmptyList.fromList(resultAsList).get
   }
 }

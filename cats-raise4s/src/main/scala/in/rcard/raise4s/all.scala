@@ -19,14 +19,11 @@ package in.rcard.raise4s
   * }}}
   */
 object all {
-  // Re-export all object methods
   export cats.validated
   export cats.accumulate
 
-  // Re-export all syntax (for .given imports)
   export syntax.all.*
 
-  // Re-export instances (for .given imports)
   export instances.raise.given
   export instances.accumulate.given
 }

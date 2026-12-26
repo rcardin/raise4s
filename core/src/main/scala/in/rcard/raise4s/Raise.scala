@@ -746,8 +746,6 @@ object Raise {
     def raise(error: => E): Nothing
   }
 
-  // --- ACCUMULATION ----
-
   /** A type alias for accumulating errors into a list.
     */
   type RaiseAcc[Error] = Raise[List[Error]]
@@ -797,11 +795,12 @@ object Raise {
     def hasErrors: Boolean           = _errors.nonEmpty
   }
 
+  private[raise4s] case object AccumulationError extends ControlThrowable with NoStackTrace
+
   /** Conversion from a [[LazyValue]] to its contained value. If the [[LazyValue]] contains errors,
     * it will raise them. There is no need to import this conversion as it is provided by default
     * inside the [[AccumulateScope]] scope.
     */
-  private[raise4s] case object AccumulationError extends ControlThrowable with NoStackTrace
   given lazyValueConversion[A]: Conversion[LazyValue[A], A] with
     def apply(toConvert: LazyValue[A]): A = {
       toConvert match {
@@ -887,13 +886,11 @@ object Raise {
     } catch {
       case AccumulationError =>
         val errorList = accScope.errors
-        // Pattern match to extract head and tail (guaranteed non-empty here)
         errorList match {
           case head :: tail =>
             val collectedErrors: M[Error] = collector.collect(head, tail)
             Raise.raise(collectedErrors)
           case Nil =>
-            // This should never happen, but provide clear error if it does
             throw new IllegalStateException(
               "AccumulationError thrown but no errors were accumulated"
             )
@@ -1006,8 +1003,6 @@ object Raise {
       summon[RaiseAccLazyValuesConverter[M]].convert(convertible)
     }
 
-  /** Implement the `raise` method to throw a [[Traced]] exception with the original error to trace.
-    */
   private[raise4s] class UnsafeTrace[E] extends Unsafe[E] {
 
     override def raise(error: => E): Nothing = throw Traced(error)
