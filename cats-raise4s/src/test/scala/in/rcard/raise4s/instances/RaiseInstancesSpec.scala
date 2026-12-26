@@ -1,8 +1,8 @@
-package in.rcard.raise4s.cats.instances
+package in.rcard.raise4s.instances
 
 import cats.ApplicativeError
 import in.rcard.raise4s.Raise
-import in.rcard.raise4s.cats.instances.raise.given
+import in.rcard.raise4s.instances.raise.given
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 

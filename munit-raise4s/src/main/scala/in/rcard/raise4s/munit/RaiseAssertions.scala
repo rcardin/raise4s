@@ -1,8 +1,7 @@
 package in.rcard.raise4s.munit
 
 import in.rcard.raise4s.Raise
-import munit.Assertions.fail
-import munit.Location
+import munit.{FailException, Location}
 
 import scala.reflect.ClassTag
 
@@ -38,6 +37,6 @@ trait RaiseAssertions {
       case _ =>
         val expectedExceptionMsg =
           s"Expected error of type '${ErrorClass.runtimeClass.getName}' but body evaluated successfully"
-        fail(expectedExceptionMsg)
+        throw new FailException(expectedExceptionMsg, loc)
   }
 }
