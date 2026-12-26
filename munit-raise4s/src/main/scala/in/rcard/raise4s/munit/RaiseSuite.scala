@@ -21,12 +21,9 @@ abstract class RaiseSuite extends FunSuite with RaiseAssertions {
     */
   def testR[Error](name: String)(body: Raise[Error] ?=> Unit)(implicit loc: Location): Unit = {
     test(new TestOptions(name))(
-      Raise.fold(
-        block = body,
-        recover = error =>
-          fail(s"Expected the test not to raise any errors but it did with error '$error'"),
-        transform = identity
-      )
+      Raise.fold[Error, Unit, Unit](body)(error =>
+        fail(s"Expected the test not to raise any errors but it did with error '$error'")
+      )(identity)
     )
   }
 
@@ -47,12 +44,9 @@ abstract class RaiseSuite extends FunSuite with RaiseAssertions {
       options: TestOptions
   )(body: Raise[Error] ?=> Unit)(implicit loc: Location): Unit = {
     test(options)(
-      Raise.fold(
-        block = body,
-        recover = error =>
-          fail(s"Expected the test not to raise any errors but it did with error '$error'"),
-        transform = identity
-      )
+      Raise.fold[Error, Unit, Unit](body)(error =>
+        fail(s"Expected the test not to raise any errors but it did with error '$error'")
+      )(identity)
     )
   }
 }
