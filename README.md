@@ -5,13 +5,14 @@
 
 # Raise4s
 
-Initially, the library was a port of the Raise DSL from the Arrow Kt Kotlin library. Now, it has diverged from the original library and has become a new library, implementing the effect of failing with a typed error.
+Initially, the library was a port of the Raise DSL from the Arrow Kt Kotlin library. Now, it has diverged from the original library and has become a new library, implementing the effect of failing with a typed error. The API is aligned with the `Raise` effect of the [yaes](https://github.com/yaes-io/yaes) library.
 
 Available modules are:
 
-- `core`: The Raise DSL for Scala 3.
-- `cats-raise4s`: The Raise DSL for Scala 3 with some useful Cats data structures.
-- `munit-raise4s`: MUnit integration for the Raise DSL.
+* `core`: The Raise DSL for Scala 3.
+* [`cats-raise4s`](cats-raise4s/README.md): The Raise DSL for Scala 3 with some useful Cats data structures.
+* [`munit-raise4s`](munit-raise4s/README.md): MUnit integration for the Raise DSL.
+* [`scalatest-raise4s`](scalatest-raise4s/README.md): ScalaTest integration for the Raise DSL.
 
 (See the README.md files in the subdirectories for more information.)
 
@@ -29,13 +30,9 @@ The library is only available for Scala 3.
 
 ### The `Raise` DSL in Scala
 
-The Raise DSL is a new way to handle typed errors in Scala. Instead of using a wrapper type to address both the happy
-path and errors, the `Raise[E]` type describes the possibility that a function can raise a logical error of type `E`. A
-function that can raise an error of type `E` must execute in a scope that can also handle the error. In recent Scala,
-it's something that is referred to _direct style_.
+The Raise DSL is a way to handle typed errors in Scala. You do not use a wrapper type for the happy path and the errors. The `Raise[E]` type describes the possibility that a function can raise a logical error of type `E`. A function that can raise an error of type `E` must execute in a scope that can also handle the error. In recent Scala, the name of this approach is _direct style_.
 
-The easiest way to define a function that can raise an error of type `E` is to create a context function using
-the `Raise[E]` the implicit parameter:
+The easiest way to define a function that can raise an error of type `E` is a context function that has `Raise[E]` as the implicit parameter:
 
 ```scala 3
 import in.rcard.raise4s.*
@@ -49,7 +46,7 @@ case class UserNotFound(id: String) extends Error
 def findUserById(id: String): Raise[Error] ?=> User = User(id, "Alice")
 ```
 
-We can do better than that, using the `infix type raises`:
+The `infix type raises` gives a shorter syntax:
 
 ```scala 3
 def findUserById(id: String): User raises Error = User(id, "Alice")
@@ -57,85 +54,70 @@ def findUserById(id: String): User raises Error = User(id, "Alice")
 
 How do we read the above syntax? The function `findUserById` returns a `User` and can raise an error of type `Error` or any of its subtypes.
 
-The above function let us short-circuit an execution and raise an error of type `UserNotFound` using the `raise` function:
+The `Raise.raise` function stops the execution and raises an error:
 
 ```scala 3
 def findUserById(id: String): User raises Error =
   if (id == "42") User(id, "Alice") else Raise.raise(UserNotFound(id))
 ```
 
-The type of error a function can raise is checked at compile time. If we try to raise an error of a different type, the
-compiler will complain:
+The compiler checks the type of the error that a function can raise. If we raise an error of a different type, the compiler gives an error:
 
 ```scala 3
 def findUserById(id: String): User raises Error =
   if (id == "42") User(id, "Alice") else Raise.raise("User not found")
 ```
 
-The above code will not compile with the following error:
+The above code does not compile:
 
 ```
-[error] 9 |  if (id == "42") User(id) else Raise.raise("User not found")
-[error]   |                                                       ^
-[error]   |No given instance of type in.rcard.raise4s.Raise[String] was found for parameter raise of method raise in package in.rcard.raise4s
+[error] 11 |  if (id == "42") User(id, "Alice") else Raise.raise("User not found")
+[error]    |                                                                      ^
+[error]    |No given instance of type in.rcard.raise4s.Raise.Unsafe[String] was found for parameter eff of method raise in object Raise
 [error] one error found
 ```
 
-It's also possible to lift a value to the context `Raise[E] ?=> A`. If we want to lift a value of type `A` to the
-context `Raise[Nothing]`, we can use the `succeed` function:
+The `Raise { ... }` function lifts a block of code into the context `Raise[E] ?=> A`:
 
 ```scala 3
-def aliceUser: User raises UserNotFound = Raise.succeed(User("42", "Alice"))
+def aliceUser: User raises UserNotFound = Raise { User("42", "Alice") }
 ```
 
-More useful is to lift a value of type `E` as the error in the context `Raise[E]`:
+A function can also raise an error each time:
 
 ```scala 3
-def userNotFound: User raises UserNotFound = UserNotFound("42").raise[User]
+def userNotFound: User raises UserNotFound = Raise.raise(UserNotFound("42"))
 ```
 
-We can always rewrite che last function as follows:
+One advantage of the `Raise[E]` context is that the return type of the function shows only the happy path. This is important when we compose functions that can raise errors.
+
+As the compiler error shows, the Raise DSL uses implicit resolution. To execute a function that uses the Raise DSL, we must supply an instance of the `Raise[E]` type for the error type `E`. The most generic way to do this is the `fold` function. The function has three parameter lists:
 
 ```scala 3
-def userNotFound: User raises UserNotFound = {
-  Raise.raise(UserNotFound("42"))
+Raise.fold {
+  findUserById("43")
+} { error =>
+  println(s"User not found: $error")
+} { user =>
+  println(s"User found: $user")
 }
 ```
 
-We may have noticed that one advantage of using the `Raise[E]` context is that the return type of the function listed
-only the happy path. As we’ll see in a moment, this is a huge advantage when we want to compose functions that can raise
-errors.
+The first parameter is the block that we want to execute. The second parameter, `onError`, is a function that the library calls when the block raises a logical typed error of type `E`. The third parameter, `onSuccess`, is a function that the library calls when the block returns a value of type `A`, which is the happy path. The two handlers return a value of the same type `B`.
 
-As you might guess from the previous compiler error, the Raise DSL is using implicit resolutions under the hood. In
-fact, to execute a function that uses the Raise DSL we need to provide an instance of the `Raise[E]` type class for the
-error type `E`. The most generic way to execute a function that can raise an error of type `E` and that is defined in
-the context of a `Raise[E]` is the `fold` function:
+You can also use the names of the parameters:
 
 ```scala 3
-Raise.fold(
-  block = {
-    findUserById("43")
-  },
-  catchBlock = ex => println(s"Error: $ex"),
-  recover = error => println(s"User not found: $error"),
-  transform = user => println(s"User found: $user")
-)
+val message: String = Raise.fold {
+  findUserById("43")
+}(onError = error => s"User not found: $error")(onSuccess = user => s"User found: $user")
 ```
 
-Let’s split the above function into parts. The `block` parameter is the function that we want to execute.
-The `catchBlock` parameter is a function that is executed when the `block` function throws an exception. Don't worry:
-The lambda handles only `NonFatal` exceptions. The `recover` parameter is a function that is executed when the `block`
-function raises a logical typed error of type `E`. Finally, the `transform` parameter is a function that is executed
-when the block function returns a value of type `A`, which is the happy path. All the handling blocks return the exact
-value of type `B`.
+The `fold` function "consumes" the context. It creates an instance of the `Raise[E]` type and executes the block in the context of that instance.
 
-The `fold` function “consumes” the context, creating a concrete instance of a `Raise[E]` type and executing the `block`
-lambda in the context of that instance.
+The `fold` function does not catch exceptions. An exception that the block throws goes to the caller.
 
-There are other flavors of the `fold` function. So, please, be sure to check them in the documentation.
-
-For those who are not interested in handling possible exceptions raised by a function, there is a more straightforward
-function available, called `run`:
+If you only want the result or the error, use the `run` function. It returns a union type:
 
 ```scala 3
 val maybeUser: Error | User = Raise.run {
@@ -143,36 +125,45 @@ val maybeUser: Error | User = Raise.run {
 }
 ```
 
-Please be aware that any exception thrown inside the `Raise[E]` context will bubble up and not be transformed
-automatically into a logical typed error. What if we want to convert the exception into a typed error? For example, we
-want to convert the `IllegalArgumentException` into a `UserNotFound`. Well, we can do it using a function
-called `catching`:
+#### Exceptions
+
+An exception that the code throws in the `Raise[E]` context goes up the stack. The library does not change it into a logical typed error. To change an exception into a typed error, use the `catching` function. The function has two forms.
+
+The first form maps an exception to an error of type `E`. The second parameter is a function from `Throwable` to `E`:
 
 ```scala 3
 def findUserByIdWithEx(id: String): User =
-  if (id == "42") User(id, "Alice") else throw new IllegalArgumentException(s"User not found with id: $id")
+  if (id == "42") User(id, "Alice")
+  else throw new IllegalArgumentException(s"User not found with id: $id")
 
 val maybeUser: Either[Error, User] =
-  Raise.either:
-    Raise.catching[User](() => findUserByIdWithEx("42")) {
-      case _: IllegalArgumentException => Raise.raise(UserNotFound("42"))
-    }
+  Raise.either {
+    Raise.catching {
+      findUserByIdWithEx("43")
+    } { _ => UserNotFound("43") }
+  }
 ```
 
-There is also a version of the `catching` function defined as an extension method of any `A` type. The above code can be
-rewritten as follows:
+The library calls the mapping function for each non-fatal exception. Thus, the function must handle each `Throwable` that it can receive.
+
+The second form raises the exceptions of type `E` as they are. The first type parameter is the type of the exception to catch. The second type parameter is the type of the result:
 
 ```scala 3
-findUserByIdWithEx("42").catching {
-  case _: IllegalArgumentException => Raise.raise(UserNotFound("42"))
-}
+val maybeUser: Either[IllegalArgumentException, User] =
+  Raise.either {
+    Raise.catching[IllegalArgumentException, User] {
+      findUserByIdWithEx("43")
+    }
+  }
 ```
 
-We will see the `either` function in a moment. As we can see, there’s nothing special with the `catching` function. It
-just catches the exception and calls the catch lambda with the exception. The `catching` function lets the fatal
-exception bubble up.
+The second form also catches the subclasses of `E`. It throws again an exception of a different type.
 
-It’s a different story if we want to recover or react to a typed error. In this case, we can use the `recover` function:
+The two forms do not catch fatal exceptions. We will see the `either` function in a moment.
+
+#### Recovering from Errors
+
+To recover from a typed error, use the `recover` function. The function has two parameters: the block to execute, and a function from the error to a value:
 
 ```scala 3
 case class NegativeAmount(amount: Double) extends Error
@@ -182,82 +173,129 @@ def convertToUsd(amount: Double, currency: String): Double raises NegativeAmount
   else amount * 1.2
 
 val usdAmount: Double =
-  Raise.recover({
+  Raise.recover {
     convertToUsd(-1, "EUR")
-  }) { case NegativeAmount(amount) => 0.0D }
+  } { case NegativeAmount(amount) => 0.0d }
 ```
 
-If you don't care about the error type, and you want to recover from any error with a fixed value, you can use the `withDefault` function:
+If the type of the error is not important, and you want a fixed value for each error, use the `withDefault` function:
 
 ```scala 3
 val usdAmount: Double =
-  Raise.withDefault(0.0D) {
+  Raise.withDefault(0.0d) {
     convertToUsd(-1, "EUR")
   }
+```
+
+#### Reacting to Errors
+
+Some blocks of code return `Unit` and only do side effects. The library has two handlers for such blocks.
+
+The `ignore` function executes the block and ignores the error, if any:
+
+```scala 3
+def sendNotification(user: User): Unit raises String =
+  if (user.name.isEmpty) Raise.raise("The user has no name")
+
+Raise.ignore {
+  sendNotification(User("42", ""))
+}
+```
+
+The `onError` function executes the block and calls a callback with the error, if any. The callback consumes the error:
+
+```scala 3
+Raise.onError {
+  sendNotification(User("42", ""))
+} { error =>
+  println(s"Failed to send the notification: $error")
+}
+```
+
+The `tapError` function is different. It calls a callback with the error and then raises the same error again to the outer `Raise[E]` context. If the block has no error, the library does not call the callback, and the function returns the result of the block. Use it to write a log of the error without a change to the error flow:
+
+```scala 3
+val maybeUser: Either[Error, User] = Raise.either {
+  Raise.tapError[Error, User] {
+    findUserById("43")
+  } { error =>
+    println(s"Observed error: $error")
+  }
+}
+// Prints "Observed error: UserNotFound(43)"
+// maybeUser is Left(UserNotFound("43"))
+```
+
+For `onError` and `tapError`, an exception that the callback throws goes to the caller.
+
+#### Checking Conditions
+
+The `ensure` function raises an error if a condition is false. The `ensureNotNull` function raises an error if a value is `null`. If the value is not `null`, the function returns it:
+
+```scala 3
+def findUserByName(name: String | Null): User raises String = {
+  val validName = Raise.ensureNotNull(name) { "The name is null" }
+  Raise.ensure(validName.nonEmpty) { "The name is empty" }
+  User("42", validName)
+}
 ```
 
 ### Accumulating Errors
 
-What if we want to accumulate more than one error in a dedicated data structure? For example, say we have a list of ids,
-and we want to retrieve all the associated users.
+What if we want to accumulate more than one error in a dedicated data structure? For example, we have a list of ids, and we want to retrieve all the associated users.
 
 ```scala 3
-def findUsersByIds(ids: List[String]): List[User] raises List[UserNotFound]
+def findUsersByIds(ids: List[String]): List[User] raises List[Error]
 ```
 
-As you might guess, the library gives us a dedicated function to execute a transformation on a list of values and
-accumulate the errors in a List[Error]. The function is called `mapOrAccumulate`:
+The library gives us a function that applies a transformation to each element of a collection and accumulates the errors in a `List[Error]`. The name of the function is `mapAccumulating`:
 
 ```scala 3
-def findUsersByIds(ids: List[String]): List[User] raises List[UserNotFound] =
-  Raise.mapOrAccumulate(ids) { id =>
+def findUsersByIds(ids: List[String]): List[User] raises List[Error] =
+  Raise.mapAccumulating(ids) { id =>
     findUserById(id)
   }
 ```
 
-If at least one error is raised, the `mapOrAccumulate` function will accumulate all the errors in a List[Error]. If no
-error is raised, the function will return a List[User]. There is also a version of the `mapOrAccumulate` function
-defined as extension method of any `Iterable[A]` type:
+If the transformation raises one or more errors, the `mapAccumulating` function raises all the errors in a `List[Error]`. If the transformation raises no error, the function returns a `List[User]`.
+
+A second version of the `mapAccumulating` function uses a function to combine the errors. In this version, the type of the accumulated error is the same as the type of a single error:
 
 ```scala 3
-import in.rcard.raise4s.RaiseIterableDef.mapOrAccumulate
+case class Errors(errors: List[String])
 
-def findUsersByIds(ids: List[String]): List[User] raises List[UserNotFound] =
-  ids.mapOrAccumulate { id =>
-    findUserById(id)
+def combineErrors(error1: Errors, error2: Errors): Errors =
+  Errors(error1.errors ++ error2.errors)
+
+val block: List[Int] raises Errors =
+  Raise.mapAccumulating(List(1, 2, 3, 4, 5), combineErrors) { value =>
+    if (value % 2 == 0) {
+      Raise.raise(Errors(List(value.toString)))
+    } else {
+      value
+    }
   }
-```
 
-We can obtain the same result using the `values` extension function:
-
-```scala 3
-import in.rcard.raise4s.RaiseIterableDef.values
-
-def findUsersByIds(ids: List[String]): List[User] raises List[UserNotFound] =
-  val usersOrErrors: List[User raises UserNotFound] = ids.map(id => findUserById(id))
-  usersOrErrors.values
+val actual: Errors | List[Int] = Raise.run(block)
+// actual is Errors(List("2", "4"))
 ```
 
 Did anyone say `traverse`?
 
-### Zipping Errors
+### The `accumulate` DSL
 
-As we said, the `mapOrAccumulate` function allows the combination of the results of a transformation applied to a
-collection of elements of the same type. What if we want to combine transformations applied to objects of different
-types?
+The `mapAccumulating` function combines the results of one transformation that we apply to a collection of elements of the same type. What if we want to combine transformations that we apply to objects of different types?
 
-A classic example is the validation during the creation of an object. Say we want a `Salary` type with amount and
-currency information:
+A classic example is the validation during the creation of an object. For example, we want a `Salary` type with the amount and the currency:
 
 ```scala 3
 case class Salary(amount: Double, currency: String)
 ```
 
-Now, we need to create a hierarchy of the possible logical typed errors we can have while creating a Salary object.
-We’ll check for the following two errors:
+We do these two checks when we create a `Salary` object:
 
-1. The amount must be greater than zero
-2. The currency must be made of three capital letters
+1. The amount must be greater than or equal to zero.
+2. The currency must have three capital letters.
 
 We define the following hierarchy of types to represent the above errors:
 
@@ -269,121 +307,104 @@ case object NegativeAmount extends SalaryError
 case class InvalidCurrency(message: String) extends SalaryError
 ```
 
-In general, we want to avoid the creation of invalid objects. To do so, we can define what we call a smart constructor.
-Smart constructors are factories that look like regular constructors but perform validations and generally return the
-valid object or some typed error. The smart constructor must perform all the needed validation on input data before
-creating a concrete instance of the object.
+In general, we want to prevent the creation of invalid objects. To do so, we can define a smart constructor. A smart constructor is a factory that looks like a regular constructor, does all the validations on the input data, and returns the valid object or some typed error.
 
-We can’t use the `mapOrAccumulate` function we previously saw because we don’t have a list of objects of the same type
-as input. Fortunately, the library provides the `zipOrAccumulate` function, which we need.
+The library has a DSL for this type of error accumulation. The [Arrow 2.0 library](https://arrow-kt.io/community/blog/2024/12/05/arrow-2-0/#simple-accumulation-in-raise) is the source of the idea. The DSL has two functions: `accumulate` and `accumulating`.
 
 ```scala 3
+import in.rcard.raise4s.*
+import in.rcard.raise4s.Raise.accumulating
+import scala.language.implicitConversions
+
 object Salary {
-  def apply(amount: Double, currency: String): Salary raises List[SalaryError] = {
-    Raise.zipOrAccumulate(
-      {
-        Raise.ensure(amount >= 0.0)(NegativeAmount)
-      },
-      {
-        Raise.ensure(currency != null && currency.matches("[A-Z]{3}")) {
-          InvalidCurrency("Currency must be not empty and valid")
-        }
-      }
-    ) { (_, _) =>
-      Salary(amount, currency)
-    }
-  }
-}
-```
-
-Many different versions of the function differ in the number of input parameters. The maximum number of single input
-parameters is 9. If we need more, we must apply the function recursively multiple times.
-
-### The New `accumulate` DSL
-
-Recently, we added an experimental DSL for error accumulation inspired by the [new Arrow 2.0 library](https://arrow-kt.io/community/blog/2024/12/05/arrow-2-0/#simple-accumulation-in-raise). We decided to try a more user-friendly DSL instead of the exoteric `mapOrAccumulate` and `zipAccumulate` functions, called `accumulate`:
-
-```scala 3
-object Salary {
-  def apply(amount: Double, currency: String): Salary raises List[SalaryError] = 
-    accumulate {
+  def apply(amount: Double, currency: String): Salary raises List[SalaryError] =
+    Raise.accumulate[List, SalaryError, Salary] {
       val validatedAmount = accumulating {
-        ensure[SalaryError](amount >= 0.0)(NegativeAmount)
+        Raise.ensure[SalaryError](amount >= 0.0)(NegativeAmount)
         amount
       }
       val validatedCurrency = accumulating {
-        ensure[SalaryError](currency != null && currency.matches("[A-Z]{3}")) {
+        Raise.ensure[SalaryError](currency != null && currency.matches("[A-Z]{3}")) {
           InvalidCurrency("Currency must be not empty and valid")
         }
         currency
       }
-      Salary(validatedAmount, validatedCurrency)
+      new Salary(validatedAmount, validatedCurrency)
     }
 }
+
+val salary: Either[List[SalaryError], Salary] = Raise.either {
+  Salary(-1, "eur")
+}
+// salary is Left(List(NegativeAmount, InvalidCurrency("Currency must be not empty and valid")))
 ```
 
-The `accumulate` and `accumulating` functions are defined in the `in.rcard.raise4s.Accumulation` object. As you can see, no more lambda tuples are needed. Every raised error is intercepted and accumulated in a list of errors inside the `accumulating` block. The `accumulate` function will return the happy path or a list of errors.
+The `accumulate` function has three type parameters:
 
-The `accumulating` function returns an instance of the `Value[A]` type and not an instance of the validated `A` object itself. The first time the `Value[A]` instance is used, the library performs an implicit conversion to the `A` object under the hood. The implicit conversion will raise the accumulated errors if there is an error during the validation.
+* `M[_]`: The type of the collection that contains the accumulated errors. We call it the collector type.
+* `Error`: The type of a single error.
+* `A`: The type of the result of the block.
 
-We can also use the `accumulate` API to mimic the behavior of the `mapOrAccumulate` function. For example, we can rewrite the `findUsersByIds` function as follows:
+The result of `Raise.accumulate[M, Error, A]` has the type `Raise[M[Error]] ?=> A`. The function returns the happy path, or it raises all the accumulated errors.
+
+The collector type needs a given instance of the `Raise.AccumulateCollector[M]` type class. The `core` module has the instance for `List`. The `cats-raise4s` module adds the instances for `NonEmptyList` and `NonEmptyChain`.
+
+Each `accumulating` block intercepts the error that its code raises and adds the error to the accumulated errors. The `accumulating` function does not return a value of type `A`. It returns a `Raise.LazyValue[A]`. The first time the code uses a `LazyValue[A]` as an `A`, the library applies an implicit conversion. If the `accumulating` block had an error, the conversion stops the `accumulate` block, and the `accumulate` function raises all the accumulated errors. Thus, call all the `accumulating` functions before you use the first `LazyValue`.
+
+You do not need to import the conversion. The compiler gives a feature warning if `import scala.language.implicitConversions` is not in the file.
+
+We can also use the `accumulate` DSL in place of the `mapAccumulating` function. For example, we can write the `findUsersByIds` function as follows:
 
 ```scala 3
-import in.rcard.raise4s.Accumulation.*
-
-def findUsersByIds(ids: List[String]): List[User] raises List[Error] = accumulate {
-  val users = ids.map(id => accumulating { findUserById(id) })
-  users
-}
+def findUsersByIds(ids: List[String]): List[User] raises List[Error] =
+  Raise.accumulate[List, Error, List[User]] {
+    val users = ids.map(id => accumulating { findUserById(id) })
+    users
+  }
 ```
 
-The above code uses another implicit conversion under the hood. It's converting from a `List[Value[Error, User]]` to a `List[User] raises List[Error]`. In case you want to remove the extra `users` variable, you need to help the compiler understand the return type of the `map` function:
+The above code uses a second implicit conversion, from a `List[LazyValue[User]]` to a `List[User]`. This conversion is available only for the `List` collector type.
 
-```scala 3
-def findUsersByIds(ids: List[String]): List[User] raises List[Error] = accumulate {
-  ids.map[Value[Error, User]](id => accumulating { findUserById(id) })
-}
-```
-
-If we don't force the `map` function to return a `Value[Error, User]` instance, the compiler will infer the return type as `List[User]` and the implicit conversion for the single `Value[Error, User]` will be applied, instead of the one for the `List[Value[Error, User]]`.
+Assign the list to a variable before you return it, as the example shows. If you return the result of the `map` function directly, the compiler gives the type `List[User]` to the `map` function. Then, the library converts each `LazyValue[User]` immediately, and the function raises only the first error.
 
 ### Conversion to Wrapped Types
 
-What if we want to convert a computation in the `Raise[E]` context to a function returning an `Either[E, A]`,
-a `Try[A]`, an `Option[A]`? Well, nothing is more straightforward than that.
+What if we want to convert a computation in the `Raise[E]` context to an `Either[E, A]`, an `Option[A]`, or a nullable value? The library has a builder for each of these types.
 
-Let’s start with `Either[E, A]`. The `either` builder is what we're searching for. We can translate the result of
-the `findUserById` function to an `Either[Error, User]` quite easily:
+Let's start with `Either[E, A]`. The `either` builder converts the result of the `findUserById` function to an `Either[Error, User]`:
 
 ```scala 3
 val maybeUser: Either[Error, User] =
-  Raise.either:
+  Raise.either {
     findUserById("42")
+  }
 ```
 
-If we want to retrieve more information of a user using her name, we can just use the `User` instance directly:
+If we want to use the data of the user, we can use the `User` instance directly:
 
 ```scala 3
 val maybeUserNameInUpperCase: Either[Error, String] =
-  Raise.either:
+  Raise.either {
     val user: User = findUserById("42")
     user.name.toUpperCase
+  }
 ```
 
-Please praise the simplicity and absence of boilerplate code, like calls to `map` functions or when expressions. This is
-the power of Scala direct style.
+The code has no calls to `map` functions and no `match` expressions. This is the power of Scala direct style.
 
-It’s also possible to make the backward conversion from an `Either[E, A]` to a `Raise[E]` using the `value` function:
+The `value` function does the opposite conversion, from an `Either[E, A]` to the `Raise[E]` context. The `value` function is an extension method in the `Raise` object, thus you must import it:
 
 ```scala 3
+import in.rcard.raise4s.Raise.value
+
 val userNameInUpperCaseRaiseLambda: Raise[Error] ?=> String = maybeUserNameInUpperCase.value
 ```
 
-The `value` function is very handful when we need to compose functions that return an `Either[E, A]`:
+The `value` function is very useful when we compose functions that return an `Either[E, A]`:
 
 ```scala 3
-val one = Right(1)
-val two = Right(2)
+val one: Either[Nothing, Int] = Right(1)
+val two: Either[Nothing, Int] = Right(2)
 val three = Raise.either {
   val oneValue = one.value
   val twoValue = two.value
@@ -391,182 +412,231 @@ val three = Raise.either {
 }
 ```
 
-The `value` function calls the `raise` function if the `Either` instance is a `Left`; otherwise, it returns the value
-wrapped by the `Right` instance. Despite the trivial logic implemented in the above example, it's a good example of how
-to compose functions that return an `Either[E, A]` using the Raise DSL without the use of any `flatMap` function.
+The `value` function calls the `raise` function if the `Either` instance is a `Left`. If not, it returns the value that the `Right` instance contains. The example shows how to compose functions that return an `Either[E, A]` without any `flatMap` function.
 
-A useful shortcut is available when we need to transform a `List[Either[E, A]]` into a `List[A] raises E`. The eventual
-raised error `E` is the first error found in the list of `Either[E, A]`:
-
-```scala 3
-val eitherList: List[Either[String, Int]] = List(Right(1), Left("error"), Right(3))
-val raiseList: List[Int] raises String = listWithError.value
-```
-
-Be aware that before version 0.0.5, the `value` function was called `bind()`.
-
-We can do the same with `Try[A]` and `Option[A]` using the `asTry` and `option` builders, respectively. Let's start with
-the `asTry` builder. In this case, the only available type of error is `Throwable`:
-
-```scala 3
-val maybeUserWithTry: Try[User] =
-  Raise.asTry:
-    findUserByIdWithEx("42")
-```
-
-As you might guess, any fatal exception thrown inside the `asTry` context will bubble up and not handled.
-
-Last but not least, the `option` builder:
+The `option` builder converts a computation to an `Option[A]`. The block must raise `None` as the error:
 
 ```scala 3
 def findUserByIdWithNone(id: String): User raises None.type =
   if (id == "42") User(id, "Alice") else Raise.raise(None)
 
 val maybeUserWithOpt: Option[User] =
-  Raise.option:
+  Raise.option {
     findUserByIdWithNone("42")
+  }
 ```
 
-The `bind` function is available for `Try[A]` and `Option[A]` as well.
+The `nullable` builder converts a computation to a value of type `A | Null`. The block must raise `null` as the error:
 
-By the way, there are more feature in the Raise DSL. Please, check the documentation for more information.
+```scala 3
+def findUserByIdWithNull(id: String): User raises Null =
+  if (id == "42") User(id, "Alice") else Raise.raise(null)
+
+val maybeUserWithNull: User | Null =
+  Raise.nullable {
+    findUserByIdWithNull("43")
+  }
+// maybeUserWithNull is null
+```
+
+The `value` function is available for `Option[A]` and `Try[A]` also. For an `Option[A]`, the function raises `None`. For a `Try[A]`, the function raises the `Throwable` of the `Failure`:
+
+```scala 3
+import scala.util.Try
+
+val maybeUserWithTry: Try[User] = Try(findUserByIdWithEx("42"))
+
+val userFromTry: Either[Throwable, User] = Raise.either {
+  maybeUserWithTry.value
+}
+```
 
 ## Strategies
 
-We can call a _strategy_ the way we want to handle the errors raised by a function. The whole `raise4s` library give you
-many predefined ways to deal with errors. For example, you can `fold` on a function, `run` it, `either` it, `asTry`
-it, `option` it, and so on.
+A _strategy_ is the way we handle the errors that a function raises. The `raise4s` library gives you many predefined strategies. For example, you can `fold` on a function, `run` it, `either` it, `option` it, and so on.
 
-However, the library gives you the possibility to define your own strategy. To do so, you need to define a new instance
-of the `Raise[E]` type class. The `Raise[E]` type class is a type class that defines how to handle errors of type `E`.
-The `Raise[E]` type class is defined as follows:
+You can also define your own strategy. To do so, define a new instance of the `Raise[E]` type. The `Raise[E]` type is an alias of the `Raise.Unsafe[E]` trait, which defines how to handle the errors of type `E`:
 
 ```scala 3
-trait Raise[-Error]:
-  def raise(e: Error): Nothing
+type Raise[E] = Raise.Unsafe[E]
+
+trait Unsafe[-E] {
+  def raise(error: => E): Nothing
+}
 ```
 
-For example, you can define a strategy that simply throw an exception for every error raised by a function:
+For example, you can define a strategy that throws an exception for each error that a function raises:
 
 ```scala 3
 def loadConfiguration(file: String): Configuration raises ConfigurationError = ???
 
-given Raise[Any] = error => throw new RuntimeException(error.toString)
-val configuration = loadConfiguration(args(0))
+given Raise[Any] = new Raise.Unsafe[Any] {
+  def raise(error: => Any): Nothing = throw new RuntimeException(error.toString)
+}
+val configuration = loadConfiguration("app.conf")
 ```
 
-The library gives you a type alias to define strategies on all the errors:
+### `rethrowError` Strategy
+
+The library has a predefined strategy for the errors of type `Throwable`. The `Raise.rethrowError` instance throws each error that the code raises. Use it at the border with code that uses exceptions:
 
 ```scala 3
-type anyRaised = Raise[Any]
+def program(using Raise[Throwable]): Int = {
+  Raise.raise(new RuntimeException("Something went wrong"))
+  42
+}
+
+// Throws the RuntimeException
+program(using Raise.rethrowError)
 ```
-
-Then, we can rewrite the above example as follows:
-
-```scala 3
-given anyRaised = error => throw new RuntimeException(error.toString)
-```
-
-We can define a strategy for a single error as well:
-
-```scala 3
-given Raise[ConfigurationError] = error => exit(1)
-```
-
-In the above example we're saying that a configuration error must stop the execution of the program.
 
 ### `MapError` Strategy
 
-The library defines a `withError` function to map an error raised by a function to an error of a different type:
+The library defines a `withError` function to map an error that a function raises to an error of a different type:
 
 ```scala 3
-val actual = either {
+val actual = Raise.either {
   Raise.withError[Int, String, Int](s => s.length) {
-    raise("error")
+    Raise.raise("error")
   }
 }
 actual should be(Left(5))
 ```
 
-In the above example, we map the error of type `String` raised by the given lambda into an error of type `Int`.
-The `withError` function does its job quite well. However, the function's ergonomics are not so good due to the pair of
-lambdas we need to provide: The first one is the function that maps the error, and the second one is the function that
-raises the error.
+In the above example, we map the error of type `String` that the block raises into an error of type `Int`. The `withError` function needs two lambdas. The first lambda maps the error, and the second lambda is the block that raises the error.
 
-We can achieve the same result using a dedicated strategy. In detail, the library defines a `MapError` strategy that
-maps an error of type `E` into an error of type `F`. The `MapError` strategy is defined as follows:
+A dedicated strategy gives the same result. The `MapError` strategy maps an error of type `From` into an error of type `To`. The library defines the strategy as follows:
 
 ```scala 3
-trait MapError[From, To] extends Raise[From] {
-  def map(error: From): To
+type MapError[From, To] = Raise.UnsafeMapError[From, To]
 
-  def raise(error: From): Nothing = throw Raised(map(error))
+trait UnsafeMapError[From, To] extends Unsafe[From] {
+  def map(error: From): To
 }
 ```
 
-Then, we can map an error of type `String` into an error of type `Int` by implementing the `MapError` strategy as
-follows:
+To create the strategy, give the mapping function to the `MapError { ... }` constructor. The constructor needs a `Raise[To]` instance in the scope, because the strategy raises the mapped error to that instance:
 
 ```scala 3
-val finalLambda: String raises Int = {
-  given MapError[String, Int] = error => error.length
+import in.rcard.raise4s.Raise.MapError
 
-  raise("Oops!")
+val finalLambda: Raise[Int] ?=> String = {
+  given MapError[String, Int] = MapError { _.length }
+  Raise.raise("Oops!")
 }
 val result: Int | String = Raise.run(finalLambda)
 result shouldBe 5
 ```
 
-As you can see, we're entirely focused on the happy path, and we can define how to handle the errors in a dedicated
-place.
+The code in the block shows only the happy path. The strategy defines how to handle the errors in a dedicated place.
 
-### `RecoverWith` Strategy
-
-We've already seen how to recover from a typed error using the `Raise.recover` function. The function works quite well,
-but it's not so ergonomic. We need to provide two lambdas as input for the function. The first is the block we want to
-execute, and the second is the lambda to apply in case of recovery.
-
-We can obtain the same result by applying the `RecoverWith` strategy and by using the `recoverable` DSL:
+The `mapTo` infix type is an alias of `MapError`. With the alias, a `given` instance or a `using` clause reads as a sentence, in the same way as the `raises` infix type. The alias is an addition of this library. The yaes library does not have it. Import the alias from the `Raise` object:
 
 ```scala 3
-case class NegativeAmount(amount: Double) extends Error
+import in.rcard.raise4s.Raise.MapError
+import in.rcard.raise4s.Raise.mapTo
 
-def convertToUsd(amount: Double, currency: String): Double raises NegativeAmount =
-  if (amount < 0) Raise.raise(NegativeAmount(amount))
-  else amount * 1.2
+case class User(id: String)
 
-given RecoverWith[NegativeAmount, Double] = {
-  case NegativeAmount => 0.0D
+def findUser(id: String): User raises String = Raise.raise(s"User $id not found")
+
+def loadUser(id: String)(using String mapTo Int): User = findUser(id)
+
+val program: User raises Int = {
+  given (String mapTo Int) = MapError { _.length }
+  loadUser("42")
 }
-val usdAmount: Double = Raise.recoverable {
-  convertToUsd(-1, "EUR")
-}
+val result: Int | User = Raise.run(program)
+result shouldBe 17
 ```
 
-The strategy lets us define how to recover from a typed error in a dedicated place, leaving the happy logic in the main
-block.
+The result is `17` because that is the length of the message `User 42 not found`.
 
 ### Tracing
 
-When a logical error is raised, the library will not print any information about the error by default. Sometimes, it's useful for debugging purposes to have a trace of the error. The library allows you to define a strategy called `TraceWith` that processes the error together with a stack trace that identifies where the error was raised.
+When the code raises a logical error, the library does not print any information about the error. For debugging, a trace of the error is sometimes useful. The library has a strategy with the name `TraceWith` that processes the error together with a stack trace. The stack trace shows where the code raised the error.
 
-To enable tracing for a specific code block, wrap it inside the `trace` DSL and provide a `TraceWith` strategy:
+To enable tracing for a block of code, put the block in the `traced` DSL and give a `TraceWith` strategy:
 
 ```scala 3
-import in.rcard.raise4s.Raise.{raise, traced}
-import in.rcard.raise4s.Strategies.TraceWith
+import in.rcard.raise4s.Raise.{TraceWith, traced}
 
-given TraceWith[String] = (trace: Traced) => {
+given TraceWith[String] = trace => {
+  println(s"Error occurred: ${trace.original}")
   trace.printStackTrace()
 }
 val lambda: Int raises String = traced {
-  raise("Oops!")
+  Raise.raise("Oops!")
 }
 val actual: String | Int = Raise.run(lambda)
 actual shouldBe "Oops!"
 ```
 
-The `Traced` exception the tracing engine uses contains the original typed error.
+The `Traced` exception that the tracing engine uses contains the original typed error in the `original` field. After the strategy processes the `Traced` exception, the `traced` function raises the original error to the outer `Raise[E]` context.
+
+If you do not give a `TraceWith` strategy, the library uses the `Raise.defaultTracing` given instance. This instance prints the stack trace:
+
+```scala 3
+import in.rcard.raise4s.Raise.traced
+
+val lambda: Int raises String = traced {
+  Raise.raise("Oops!")
+}
+val actual: String | Int = Raise.run(lambda)
+// Prints the stack trace
+// actual is "Oops!"
+```
+
+Tracing decreases the performance, because the library creates an exception with a full stack trace for each error.
+
+## Migrating from 0.5.0
+
+Version 0.5.0 is the last release with the old API. This document describes the API that comes after version 0.5.0. All the functions are now in the `Raise` object. The following table shows the old name or form and the new name or form.
+
+| Old name or form (0.5.0) | New name or form |
+|:---|:---|
+| `Raise.fold(block, catchBlock, recover, transform)` | `Raise.fold(block)(onError)(onSuccess)`. The function does not catch exceptions. Use `Raise.catching` in the block. |
+| `Raise.fold(block, recover, transform)` | `Raise.fold(block)(onError)(onSuccess)` |
+| `Raise.recover(block, recover, catchBlock)` | `Raise.recover(block)(recoverWith)`. Use `Raise.catching` in the block for the exceptions. |
+| `Raise.catching(() => block)(catchBlock)`, where `catchBlock` returns a fallback value | `Raise.catching(block)(mapException)`, where `mapException` returns the error to raise |
+| `block.catching(catchBlock)` extension | `Raise.catching(block)(mapException)` |
+| No equivalent | `Raise.catching[E, A](block)`, which raises the exceptions of type `E` |
+| `Raise.asTry(block)` | `Raise.either[Throwable, A](block).toTry` |
+| `value.succeed` | `Raise { value }` |
+| `error.raise[A]` extension | `Raise.raise(error)` |
+| `Raise.mapOrAccumulate(iterable)(transform)` | `Raise.mapAccumulating(iterable)(transform)` |
+| `Raise.mapOrAccumulate(iterable, combine)(transform)` | `Raise.mapAccumulating(iterable, combine)(transform)` |
+| `iterable.mapOrAccumulate(transform)` extension from `RaiseIterableDef` | `Raise.mapAccumulating(iterable)(transform)` |
+| `iterable.values` extension from `RaiseIterableDef` | `Raise.mapAccumulating(iterable) { item => item }` |
+| `iterable.combineErrors(combine)` extension from `RaiseIterableDef` | `Raise.mapAccumulating(iterable, combine) { item => item }` |
+| `Raise.zipOrAccumulate(...)`, all the versions | `Raise.accumulate[List, Error, A]` with one `accumulating` block for each action |
+| `Accumulation.accumulate { ... }` | `Raise.accumulate[List, Error, A] { ... }`. The type parameters are mandatory. |
+| `Accumulation.accumulating { ... }` | `Raise.accumulating { ... }` |
+| `Accumulation.Value[Error, A]` | `Raise.LazyValue[A]` |
+| `Bind.value` extensions on `Either`, `Option` and `Try` | The same `value` extensions in the `Raise` object. Use `import in.rcard.raise4s.Raise.value`. |
+| `List[Either[Error, A]].value` | `list.map(_.value)` |
+| `Strategies.anyRaised` | `Raise[Any]` |
+| `given Raise[E] = error => ...` | `given Raise[E] = new Raise.Unsafe[E] { def raise(error: => E): Nothing = ... }` |
+| `Strategies.MapError`: `given MapError[From, To] = error => ...` | `Raise.MapError`: `given MapError[From, To] = MapError { error => ... }` |
+| `From mapTo To` infix type from `Strategies` | The same `From mapTo To` infix type, an alias of `MapError[From, To]`, in the `Raise` object. Use `import in.rcard.raise4s.Raise.mapTo`. |
+| `Strategies.RecoverWith` and `Raise.recoverable` | `Raise.recover(block)(recoverWith)` |
+| `Strategies.TraceWith` and `Strategies.Traced` | `Raise.TraceWith` and `Raise.Traced` |
+| No equivalent | `Raise.nullable`, `Raise.ignore`, `Raise.onError`, `Raise.tapError`, `Raise.rethrowError`, `Raise.defaultTracing` |
+
+The following table shows the changes in the `cats-raise4s` module. See its [README.md](cats-raise4s/README.md) file for the details.
+
+| Old name or form (0.5.0) | New name or form |
+|:---|:---|
+| `in.rcard.raise4s.cats.CatsRaise.mapOrAccumulate` | `in.rcard.raise4s.cats.accumulate.mapAccumulating` |
+| `CatsRaise.mapOrAccumulateS` | `accumulate.mapAccumulatingS` |
+| `CatsRaise.zipOrAccumulate` and `CatsRaise.zipOrAccumulateS` | `Raise.accumulate[NonEmptyList, Error, A]` with one `accumulating` block for each action |
+| `CatsRaise.validated`, `CatsRaise.validatedNec`, `CatsRaise.validatedNel` | The same names in the `in.rcard.raise4s.cats.validated` object |
+| `in.rcard.raise4s.cats.CatsBind.values` | `combineErrors` from `in.rcard.raise4s.syntax.accumulate` |
+| `CatsBind.combineErrorsS` | `combineErrorsS` from `in.rcard.raise4s.syntax.accumulate` |
+| `CatsBind.value` on `Validated` | `value` from `in.rcard.raise4s.syntax.validated` |
+| `in.rcard.raise4s.cats.instances.raise.given` | `in.rcard.raise4s.instances.raise.given` |
+| `in.rcard.raise4s.cats.RaiseNel` | `in.rcard.raise4s.RaiseNel` |
+| No equivalent | `in.rcard.raise4s.RaiseNec`, `in.rcard.raise4s.instances.accumulate.given`, `in.rcard.raise4s.all` |
 
 ## Contributing
 
@@ -574,12 +644,4 @@ If you want to contribute to the project, please do it! Any help is welcome.
 
 ## Acknowledgments
 
-This project is inspired by the Arrow Kt library's Raise DSL. I want to thank the Arrow Kt team for their outstanding
-work. In detail, thanks to Simon Vergauwen for the great discussions we had on Slack. A lot of thanks also to Daniel
-Ciocîrlan, my mentor and friend.
-
-
-
-
-
-
+The Raise DSL of the Arrow Kt library is the inspiration for this project. I want to thank the Arrow Kt team for their outstanding work. In detail, thanks to Simon Vergauwen for the great discussions we had on Slack. A lot of thanks also to Daniel Ciocîrlan, my mentor and friend.
