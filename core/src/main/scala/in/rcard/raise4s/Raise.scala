@@ -697,14 +697,9 @@ object Raise {
   inline def mapAccumulating[E, A, B](iterable: Iterable[A])(
       transform: A => (Raise[E] ?=> B)
   )(using RaiseAcc[E]): List[B] = {
-    val (errors, results) = iterable.foldLeft((List.empty[E], List.empty[B])) {
-      case ((errs, res), a) =>
-        Raise.fold(
-          transform(a)
-        )(error => (error :: errs, res))(result => (errs, result :: res))
-    }
-    if errors.isEmpty then results.reverse
-    else Raise.raise(errors.reverse)
+    val (errors, results) = traverseAccumulating(iterable)(transform)
+    if errors.isEmpty then results
+    else Raise.raise(errors)
   }
 
   /** Transform every element of `iterable` using the given `transform`, or accumulate all the
@@ -757,12 +752,19 @@ object Raise {
   )(
       inline transform: A => (Raise[E] ?=> B)
   )(using Raise[E]): List[B] = {
+    val (errors, results) = traverseAccumulating(iterable)(transform)
+    if errors.isEmpty then results
+    else Raise.raise(errors.reduce(combine))
+  }
+
+  private[raise4s] def traverseAccumulating[E, A, B](iterable: Iterable[A])(
+      transform: A => (Raise[E] ?=> B)
+  ): (List[E], List[B]) = {
     val (errors, results) = iterable.foldLeft((List.empty[E], List.empty[B])) {
       case ((errs, res), a) =>
         Raise.fold(transform(a))(error => (error :: errs, res))(result => (errs, result :: res))
     }
-    if errors.isEmpty then results.reverse
-    else Raise.raise(errors.reverse.reduce(combine))
+    (errors.reverse, results.reverse)
   }
 
   /** An effect that represents the ability to raise an error of type `E`. */
