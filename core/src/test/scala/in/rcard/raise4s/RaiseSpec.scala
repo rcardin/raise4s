@@ -365,6 +365,63 @@ class RaiseSpec extends AsyncFlatSpec with Matchers {
     }
   }
 
+  it should "let a raised logical error pass without a call to mapException" in {
+    var mapperCalled = false
+
+    val result = Raise.either[String, Int] {
+      Raise.catching[String, Int] {
+        Raise.raise("original")
+      } { _ =>
+        mapperCalled = true
+        "mapped"
+      }
+    }
+
+    result shouldBe Left("original")
+    mapperCalled shouldBe false
+  }
+
+  it should "not catch a raised logical error that is a subtype of E" in {
+    val original = new Exception("original")
+
+    val result = Raise.either[Throwable, Int] {
+      Raise.catching[Throwable, Int] {
+        Raise.raise(original)
+      }
+    }
+
+    result shouldBe Left(original)
+  }
+
+  it should "let a traced logical error pass without a call to mapException" in {
+    given TraceWith[String] = _ => ()
+
+    val result = Raise.either[String, Int] {
+      Raise.traced[String, Int] {
+        Raise.catching[String, Int] {
+          Raise.raise("original")
+        } { _ => "mapped" }
+      }
+    }
+
+    result shouldBe Left("original")
+  }
+
+  it should "not catch a traced logical error that is a subtype of E" in {
+    given TraceWith[Throwable] = _ => ()
+    val original               = new Exception("original")
+
+    val result = Raise.either[Throwable, Int] {
+      Raise.traced[Throwable, Int] {
+        Raise.catching[Throwable, Int] {
+          Raise.raise(original)
+        }
+      }
+    }
+
+    result shouldBe Left(original)
+  }
+
   "withError" should "return the value if it is not an error" in {
     val actual = Raise.either {
       Raise.withError[Int, String, Int](s => s.length) { 42 }
@@ -630,6 +687,45 @@ class RaiseSpec extends AsyncFlatSpec with Matchers {
     actual shouldBe "Oops!"
   }
 
+  it should "leave the error of an outer tracer to that tracer in a nested block" in {
+    val outerSeen           = collection.mutable.ListBuffer.empty[String]
+    val innerSeen           = collection.mutable.ListBuffer.empty[Int]
+    given TraceWith[String] = trace => outerSeen += trace.original
+    given TraceWith[Int]    = trace => innerSeen += trace.original
+
+    val result = Raise.either[String, Int] {
+      traced[String, Int] {
+        val outer = summon[Raise[String]]
+        Raise.recover[Int, Int] {
+          traced[Int, Int] {
+            outer.raise("boom")
+          }
+        } { i => i }
+      }
+    }
+
+    result shouldBe Left("boom")
+    outerSeen.toList shouldBe List("boom")
+    innerSeen shouldBe empty
+  }
+
+  it should "not let an inner tracer of the same error type take the outer error" in {
+    given TraceWith[String] = _ => ()
+
+    val result = Raise.either[String, Int] {
+      traced[String, Int] {
+        val outer = summon[Raise[String]]
+        Raise.recover[String, Int] {
+          traced[String, Int] {
+            outer.raise("boom")
+          }
+        } { _ => 42 }
+      }
+    }
+
+    result shouldBe Left("boom")
+  }
+
   "infix type" should "allow tracking errors in a more concise way" in {
 
     val lambda: Int raises String = {
@@ -726,6 +822,49 @@ class RaiseSpec extends AsyncFlatSpec with Matchers {
     }
 
     result.left.map(_.toSet) should be(Left(Set("error2", "error4")))
+  }
+
+  it should "raise the error of a failed validation whose value is discarded" in {
+    val result: Either[List[String], Int] = Raise.either {
+      Raise.accumulate[List, String, Int] {
+        accumulating[String, Unit] { Raise.raise("missing") }
+        42
+      }
+    }
+
+    result should be(Left(List("missing")))
+  }
+
+  it should "raise the errors when the block uses only a successful value" in {
+    val result: Either[List[String], Int] = Raise.either {
+      Raise.accumulate[List, String, Int] {
+        val a = accumulating { 1 }
+        accumulating[String, Unit] { Raise.raise("bad") }
+        a
+      }
+    }
+
+    result should be(Left(List("bad")))
+  }
+
+  "Raise.fold" should "run onError after the cleanup of the failed block" in {
+    var closed = false
+
+    val closedDuringRecovery = Raise.fold[String, Int, Boolean] {
+      try Raise.raise("failure")
+      finally closed = true
+    }(_ => closed)(_ => false)
+
+    closedDuringRecovery shouldBe true
+  }
+
+  it should "not let a catch in the block take an exception thrown by onError" in {
+    assertThrows[IllegalStateException] {
+      Raise.fold[String, Int, Int] {
+        try Raise.raise("failure")
+        catch { case _: IllegalStateException => 7 }
+      }(_ => throw new IllegalStateException("callback"))(identity)
+    }
   }
 
   "Raise.tapError" should "invoke callback when error is raised" in {

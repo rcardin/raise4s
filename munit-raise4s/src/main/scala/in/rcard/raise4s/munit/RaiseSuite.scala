@@ -20,11 +20,7 @@ abstract class RaiseSuite extends FunSuite with RaiseAssertions {
     *   The type of the error that can be raised
     */
   def testR[Error](name: String)(body: Raise[Error] ?=> Unit)(implicit loc: Location): Unit = {
-    test(new TestOptions(name))(
-      Raise.fold[Error, Unit, Unit](body)(error =>
-        fail(s"Expected the test not to raise any errors but it did with error '$error'")
-      )(identity)
-    )
+    testR[Error](new TestOptions(name))(body)
   }
 
   /** A test for computations that can raise errors and that can be configured with the given

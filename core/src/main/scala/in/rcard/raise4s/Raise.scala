@@ -112,12 +112,16 @@ object Raise {
     *   the type of the result of the handler
     */
   def fold[E, A, B](block: Raise[E] ?=> A)(onError: E => B)(onSuccess: A => B): B = {
-    boundary[B] {
+    val outcome: Either[E, B] = boundary {
       given eff: Raise[E] = new Raise.Unsafe[E] {
         def raise(error: => E): Nothing =
-          break(onError(error))
+          break(Left(error))
       }
-      onSuccess(block)
+      Right(onSuccess(block))
+    }
+    outcome match {
+      case Left(error)   => onError(error)
+      case Right(result) => result
     }
   }
 
@@ -434,8 +438,9 @@ object Raise {
     try {
       block
     } catch {
-      case NonFatal(nfex) => Raise.raise(mapException(nfex))
-      case ex             => throw ex
+      case signal: (boundary.Break[?] | Traced[?]) => throw signal
+      case NonFatal(nfex)                          => Raise.raise(mapException(nfex))
+      case ex                                      => throw ex
     }
 
   /** Catches an exception of type `E` and lifts it to an error. For other exceptions, the exception
@@ -462,6 +467,7 @@ object Raise {
     try {
       block
     } catch {
+      case signal: (boundary.Break[?] | Traced[?]) => throw signal
       case NonFatal(nfex) =>
         if (E.runtimeClass.isInstance(nfex)) Raise.raise(nfex.asInstanceOf[E])
         else throw nfex
@@ -881,8 +887,9 @@ object Raise {
     * // Result: Left(NonEmptyList("Name cannot be empty", List("Age cannot be negative")))
     * }}}
     *
-    * Errors are accumulated in the order they are raised the first time one of the accumulated
-    * values is accessed.
+    * Errors are accumulated in the order they are raised. They are raised at the first access to
+    * the value of a failed execution, or else when the `block` completes. Without the second check,
+    * an execution run only for its validation would fail in silence.
     *
     * @param block
     *   The block of code that can raise multiple errors
@@ -904,21 +911,20 @@ object Raise {
     import scala.language.implicitConversions
 
     val accScope: AccumulateScope[Error] = AccumulateScope()
-    try {
-      val result: A = block(using accScope)
-      result
-    } catch {
-      case AccumulationError =>
-        val errorList = accScope.errors
-        errorList match {
-          case head :: tail =>
-            val collectedErrors: M[Error] = collector.collect(head, tail)
-            Raise.raise(collectedErrors)
-          case Nil =>
-            throw new IllegalStateException(
-              "AccumulationError thrown but no errors were accumulated"
-            )
-        }
+    val result: Option[A] =
+      try Some(block(using accScope))
+      catch { case AccumulationError => None }
+
+    accScope.errors match {
+      case head :: tail =>
+        val collectedErrors: M[Error] = collector.collect(head, tail)
+        Raise.raise(collectedErrors)
+      case Nil =>
+        result.getOrElse(
+          throw new IllegalStateException(
+            "AccumulationError thrown but no errors were accumulated"
+          )
+        )
     }
   }
 
@@ -1029,17 +1035,20 @@ object Raise {
 
   private[raise4s] class UnsafeTrace[E] extends Unsafe[E] {
 
-    override def raise(error: => E): Nothing = throw Traced(error)
+    override def raise(error: => E): Nothing = throw Traced(error)(this)
   }
 
   /** The exception that wraps the original error in case of tracing. It contains a full stack
     * trace.
     * @param original
     *   The original error to trace
+    * @param tracer
+    *   The identity of the [[traced]] block that owns the error. Without it, a nested [[traced]]
+    *   block takes the errors of an outer one and reads them with the wrong type
     * @tparam E
     *   The type of the error to trace
     */
-  case class Traced[E](original: E) extends RuntimeException
+  case class Traced[E](original: E)(private[raise4s] val tracer: Raise[E]) extends RuntimeException
 
   /** Defines how to trace an error. The [[trace]] method represent the behavior to trace the error.
     * Use the type class instance with the [[Raise.traced]] DSL.
@@ -1098,11 +1107,12 @@ object Raise {
   inline def traced[Error, A](
       inline block: Raise[Error] ?=> A
   )(using inline tracing: TraceWith[Error]): Raise[Error] ?=> A = {
+    val tracer = new UnsafeTrace[Error]
     try {
-      given tracedRaise: Raise[Error] = new UnsafeTrace[Error]
+      given tracedRaise: Raise[Error] = tracer
       block
     } catch
-      case traced: Traced[_] =>
+      case traced: Traced[_] if traced.tracer eq tracer =>
         tracing.trace(traced.asInstanceOf[Traced[Error]])
         Raise.raise(traced.original.asInstanceOf[Error])
   }
