@@ -1,7 +1,8 @@
 package in.rcard.raise4s.scalatest
 
 import in.rcard.raise4s.Raise
-import org.scalatest.exceptions.TestFailedException
+import org.scalactic.source.Position
+import org.scalatest.exceptions.{StackDepthException, TestFailedException}
 
 /** Mixin trait providing test utilities for code that uses the [[Raise]] effect.
   *
@@ -42,6 +43,10 @@ trait RaiseSpec {
     * result shouldBe 42
     * }}}
     *
+    * @param pos
+    *   captured at the call site, because a fixed stack depth lands on a compiler generated frame
+    *   of this trait and hides the test line that failed. It comes before the body, because a
+    *   trailing clause takes the line of the closing brace when the body spans several lines
     * @param body
     *   the effectful computation to run
     * @return
@@ -53,13 +58,15 @@ trait RaiseSpec {
     * @tparam A
     *   the result type
     */
-  def failOnRaise[E, A](body: Raise[E] ?=> A): A =
+  def failOnRaise[E, A](using pos: Position)(body: Raise[E] ?=> A): A =
     Raise.either[E, A](body) match {
       case Right(a) => a
       case Left(e) =>
         throw new TestFailedException(
-          s"Expected the test not to raise any errors but it did with error '$e'",
-          1
+          (_: StackDepthException) =>
+            Some(s"Expected the test not to raise any errors but it did with error '$e'"),
+          None,
+          pos
         )
     }
 
@@ -74,6 +81,9 @@ trait RaiseSpec {
     * error shouldBe "expected error"
     * }}}
     *
+    * @param pos
+    *   captured at the call site and placed before the body, for the same reasons as in
+    *   [[failOnRaise]]
     * @param body
     *   the effectful computation expected to raise an error
     * @return
@@ -85,13 +95,15 @@ trait RaiseSpec {
     * @tparam A
     *   the result type
     */
-  def interceptRaised[E, A](body: Raise[E] ?=> A): E =
+  def interceptRaised[E, A](using pos: Position)(body: Raise[E] ?=> A): E =
     Raise.either[E, A](body) match {
       case Left(e) => e
       case Right(_) =>
         throw new TestFailedException(
-          "Expected an error to be raised but body evaluated successfully",
-          1
+          (_: StackDepthException) =>
+            Some("Expected an error to be raised but body evaluated successfully"),
+          None,
+          pos
         )
     }
 }

@@ -847,6 +847,36 @@ class RaiseSpec extends AsyncFlatSpec with Matchers {
     result should be(Left(List("bad")))
   }
 
+  it should "report the outer errors when an inner block reads a failed value of an outer scope" in {
+    val result: Either[List[String], Int] = Raise.either {
+      Raise.accumulate[List, String, Int] {
+        val outer = accumulating[String, Int] { Raise.raise("outer") }
+        Raise.accumulate[List, String, Int] {
+          val value: Int = outer
+          value + 1
+        }
+      }
+    }
+
+    result should be(Left(List("outer")))
+  }
+
+  it should "report the outer errors when an inner block reads a failed list of an outer scope" in {
+    val result: Either[List[String], List[Int]] = Raise.either {
+      Raise.accumulate[List, String, List[Int]] {
+        val outer = List(1, 2).map { i =>
+          accumulating[String, Int] { Raise.raise(i.toString) }
+        }
+        Raise.accumulate[List, String, List[Int]] {
+          val values: List[Int] = outer
+          values
+        }
+      }
+    }
+
+    result should be(Left(List("1", "2")))
+  }
+
   "Raise.fold" should "run onError after the cleanup of the failed block" in {
     var closed = false
 

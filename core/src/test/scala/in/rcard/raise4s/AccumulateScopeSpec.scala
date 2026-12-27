@@ -27,7 +27,7 @@ class AccumulateScopeSpec extends AnyFlatSpec with Matchers {
     val actualException = intercept[IllegalStateException] {
       Raise.run {
         Raise.accumulate[List, String, Int] {
-          throw AccumulationError
+          throw AccumulationError(summon[AccumulateScope[String]])
         }
       }
     }

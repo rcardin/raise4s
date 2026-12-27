@@ -96,6 +96,27 @@ object Raise {
     * // result will be "Cannot divide by zero"
     * }}}
     *
+    * <h2>Try and NonFatal handlers in the block</h2>
+    *
+    * A raised error travels to its handler as a `scala.util.boundary.Break`, which is a
+    * `RuntimeException`. Thus a `Try` or a `NonFatal` handler between the raise and `fold` captures
+    * the signal. The typed error is lost, and the compiler gives no warning. This also applies to
+    * the handlers that use `fold`, such as [[either]] and [[recover]]. In version 0.5.0, these
+    * captures did not occur.
+    *
+    * {{{
+    * // The Try takes the signal. The result is Right(0), not Left("boom")
+    * Raise.either[String, Int] { Try { Raise.raise("boom"): Int }.getOrElse(0) }
+    *
+    * // Put the Try around the handler. The result is Success(Left("boom"))
+    * Try { Raise.either[String, Int] { Raise.raise("boom") } }
+    *
+    * // Or use catching in the block, which lets the signal pass. The result is Left("boom")
+    * Raise.either[String, Int] {
+    *   Raise.catching { Raise.raise("boom"): Int } { exception => exception.getMessage }
+    * }
+    * }}}
+    *
     * @param block
     *   the computation that may raise an error
     * @param onError
@@ -827,7 +848,9 @@ object Raise {
     def hasErrors: Boolean           = _errors.nonEmpty
   }
 
-  private[raise4s] case object AccumulationError extends ControlThrowable with NoStackTrace
+  private[raise4s] class AccumulationError(val scope: AccumulateScope[?])
+      extends ControlThrowable
+      with NoStackTrace
 
   /** Conversion from a [[LazyValue]] to its contained value. If the [[LazyValue]] contains errors,
     * it will raise them. There is no need to import this conversion as it is provided by default
@@ -837,7 +860,7 @@ object Raise {
     def apply(toConvert: LazyValue[A]): A = {
       toConvert match {
         case LazyValue.Value(value) => value
-        case LazyValue.Empty        => throw AccumulationError
+        case LazyValue.Empty(scope) => throw AccumulationError(scope)
       }
     }
 
@@ -915,7 +938,7 @@ object Raise {
     val accScope: AccumulateScope[Error] = AccumulateScope()
     val result: Option[A] =
       try Some(block(using accScope))
-      catch { case AccumulationError => None }
+      catch { case stop: AccumulationError if stop.scope eq accScope => None }
 
     accScope.errors match {
       case head :: tail =>
@@ -938,8 +961,8 @@ object Raise {
     */
   sealed trait LazyValue[+A]
   object LazyValue {
-    case class Value[A](value: A) extends LazyValue[A]
-    case object Empty             extends LazyValue[Nothing]
+    case class Value[A](value: A)                                    extends LazyValue[A]
+    case class Empty(private[raise4s] val scope: AccumulateScope[?]) extends LazyValue[Nothing]
   }
 
   /** Accumulates the errors of the executions in the `block` lambda and returns a [[LazyValue]]
@@ -957,7 +980,7 @@ object Raise {
       LazyValue.Value(value = a)
     }) { error =>
       scope.addError(error)
-      LazyValue.Empty
+      LazyValue.Empty(scope)
     }
   }
 
@@ -992,7 +1015,7 @@ object Raise {
     def convert[Error: RaiseAcc, A](convertible: List[LazyValue[A]]): List[A] = {
       convertible.map {
         case LazyValue.Value(value) => value
-        case LazyValue.Empty        => throw AccumulationError
+        case LazyValue.Empty(scope) => throw AccumulationError(scope)
       }
     }
 

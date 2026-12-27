@@ -595,11 +595,11 @@ Version 0.5.0 is the last release with the old API. This document describes the 
 
 | Old name or form (0.5.0) | New name or form |
 |:---|:---|
-| `Raise.fold(block, catchBlock, recover, transform)` | `Raise.fold(block)(onError)(onSuccess)`. The function does not catch exceptions. Use `Raise.catching` in the block. |
+| `Raise.fold(block, catchBlock, recover, transform)` | `Raise.fold(block)(onError)(onSuccess)`. The function does not catch exceptions. `Raise.catching` in the block raises an exception as a typed error, which goes to `onError`. To keep a separate `catchBlock`, see [Keeping the exception handlers](#keeping-the-exception-handlers). |
 | `Raise.fold(block, recover, transform)` | `Raise.fold(block)(onError)(onSuccess)` |
-| `Raise.recover(block, recover, catchBlock)` | `Raise.recover(block)(recoverWith)`. Use `Raise.catching` in the block for the exceptions. |
-| `Raise.catching(() => block)(catchBlock)`, where `catchBlock` returns a fallback value | `Raise.catching(block)(mapException)`, where `mapException` returns the error to raise |
-| `block.catching(catchBlock)` extension | `Raise.catching(block)(mapException)` |
+| `Raise.recover(block, recover, catchBlock)` | `Raise.recover(block)(recoverWith)`. `Raise.catching` in the block raises an exception as a typed error, which goes to `recoverWith`. To keep a separate `catchBlock`, see [Keeping the exception handlers](#keeping-the-exception-handlers). |
+| `Raise.catching(() => block)(catchBlock)`, where `catchBlock` returns a fallback value | `Raise.catching(block)(mapException)`, where `mapException` returns the error to raise. To keep the fallback value, see [Keeping the exception handlers](#keeping-the-exception-handlers). |
+| `block.catching(catchBlock)` extension | `Raise.catching(block)(mapException)`. To keep the fallback value, see [Keeping the exception handlers](#keeping-the-exception-handlers). |
 | No equivalent | `Raise.catching[E, A](block)`, which raises the exceptions of type `E` |
 | `Raise.asTry(block)` | `Raise.either[Throwable, A](block).toTry` |
 | `value.succeed` | `Raise { value }` |
@@ -609,7 +609,8 @@ Version 0.5.0 is the last release with the old API. This document describes the 
 | `iterable.mapOrAccumulate(transform)` extension from `RaiseIterableDef` | `Raise.mapAccumulating(iterable)(transform)` |
 | `iterable.values` extension from `RaiseIterableDef` | `Raise.mapAccumulating(iterable) { item => item }` |
 | `iterable.combineErrors(combine)` extension from `RaiseIterableDef` | `Raise.mapAccumulating(iterable, combine) { item => item }` |
-| `Raise.zipOrAccumulate(...)`, all the versions | `Raise.accumulate[List, Error, A]` with one `accumulating` block for each action |
+| `Raise.zipOrAccumulate(action1, ...)(block)` | `Raise.accumulate[List, Error, A]` with one `accumulating` block for each action |
+| `Raise.zipOrAccumulate(combine)(action1, ...)(block)` | `Raise.withError[Error, List[Error], A](_.reduce(combine)) { Raise.accumulate[List, Error, A] { ... } }`, with one `accumulating` block for each action. The code raises one combined `Error`. |
 | `Accumulation.accumulate { ... }` | `Raise.accumulate[List, Error, A] { ... }`. The type parameters are mandatory. |
 | `Accumulation.accumulating { ... }` | `Raise.accumulating { ... }` |
 | `Accumulation.Value[Error, A]` | `Raise.LazyValue[A]` |
@@ -623,13 +624,75 @@ Version 0.5.0 is the last release with the old API. This document describes the 
 | `Strategies.TraceWith` and `Strategies.Traced` | `Raise.TraceWith` and `Raise.Traced` |
 | No equivalent | `Raise.nullable`, `Raise.ignore`, `Raise.onError`, `Raise.tapError`, `Raise.rethrowError`, `Raise.defaultTracing` |
 
+### Keeping the exception handlers
+
+`Raise.catching` raises a typed error. It does not return a fallback value. To keep a fallback value for the exceptions, put each exception in a wrapper type, and then recover from that type. The wrapper keeps an exception apart from a typed error, also when the typed error is a `Throwable`.
+
+You must give the type parameters to `recover`. Without the `[Thrown, A]` type parameters in the first example, the inner scope also captures the typed errors of the block. Then the handler throws a `MatchError` for a typed error.
+
+```scala 3
+final case class Thrown(exception: Throwable)
+
+// 0.5.0: Raise.catching(() => block)(catchBlock)
+val value: A =
+  Raise.recover[Thrown, A] {
+    Raise.catching(block)(ex => Thrown(ex))
+  } { case Thrown(ex) => catchBlock(ex) }
+
+// 0.5.0: Raise.recover(block, recover, catchBlock)
+val recovered: A =
+  Raise.recover[Error | Thrown, A] {
+    Raise.catching(block)(ex => Thrown(ex))
+  } {
+    case Thrown(ex)   => catchBlock(ex)
+    case error: Error => recover(error)
+  }
+```
+
+The `fold` function of version 0.5.0 also sent the exceptions of `transform` to `catchBlock`. To keep this behavior, call `transform` in the `catching` block:
+
+```scala 3
+// 0.5.0: Raise.fold(block, catchBlock, recover, transform)
+val folded: B =
+  Raise.fold[Error | Thrown, B, B] {
+    Raise.catching(transform(block))(ex => Thrown(ex))
+  } {
+    case Thrown(ex)   => catchBlock(ex)
+    case error: Error => recover(error)
+  }(identity)
+```
+
+### Try and NonFatal handlers in a Raise block
+
+In version 0.5.0, a `Try` or a `NonFatal` handler in a `Raise` block did not capture a raised error. Now it does. A raised error travels as a `scala.util.boundary.Break`, which is a `RuntimeException`. Thus a handler for `RuntimeException` or `Exception` also captures it.
+
+The old code still compiles, and the compiler gives no warning. But the typed error is lost, and the computation can return a success value. This applies to all the functions that handle a raised error, such as `Raise.either`, `Raise.fold` and `Raise.recover`. Examine each handler in your `Raise` blocks. Then put the `Try` around the `Raise` handler, or use `Raise.catching` in the block, which lets the raised error pass.
+
+```scala 3
+// 0.5.0 returns Left("boom"). Now the Try captures the raised error, and the result is Right(0)
+Raise.either[String, Int] { Try { Raise.raise("boom"): Int }.getOrElse(0) }
+
+// Put the Try around the handler. The result is Success(Left("boom"))
+Try { Raise.either[String, Int] { Raise.raise("boom") } }
+
+// Or use catching in the block. The result is Left("boom")
+Raise.either[String, Int] {
+  Raise.catching { Raise.raise("boom"): Int } { exception => exception.getMessage }
+}
+```
+
+`Raise.catching` raises a typed error for an exception. To return a fallback value for the exceptions, see [Keeping the exception handlers](#keeping-the-exception-handlers).
+
+### Changes in the `cats-raise4s` module
+
 The following table shows the changes in the `cats-raise4s` module. See its [README.md](cats-raise4s/README.md) file for the details.
 
 | Old name or form (0.5.0) | New name or form |
 |:---|:---|
 | `in.rcard.raise4s.cats.CatsRaise.mapOrAccumulate` | `in.rcard.raise4s.cats.accumulate.mapAccumulating` |
 | `CatsRaise.mapOrAccumulateS` | `accumulate.mapAccumulatingS` |
-| `CatsRaise.zipOrAccumulate` and `CatsRaise.zipOrAccumulateS` | `Raise.accumulate[NonEmptyList, Error, A]` with one `accumulating` block for each action |
+| `CatsRaise.zipOrAccumulate` | `Raise.accumulate[NonEmptyList, Error, A]` with one `accumulating` block for each action |
+| `CatsRaise.zipOrAccumulateS` | `Raise.withError[Error, NonEmptyList[Error], A](_.reduce) { Raise.accumulate[NonEmptyList, Error, A] { ... } }`, with one `accumulating` block for each action. The `reduce` method uses the `Semigroup[Error]` instance. |
 | `CatsRaise.validated`, `CatsRaise.validatedNec`, `CatsRaise.validatedNel` | The same names in the `in.rcard.raise4s.cats.validated` object |
 | `in.rcard.raise4s.cats.CatsBind.values` | `combineErrors` from `in.rcard.raise4s.syntax.accumulate` |
 | `CatsBind.combineErrorsS` | `combineErrorsS` from `in.rcard.raise4s.syntax.accumulate` |
