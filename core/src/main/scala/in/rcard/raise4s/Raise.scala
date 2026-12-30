@@ -98,12 +98,10 @@ object Raise {
     * A raised error travels to its handler as a `scala.util.control.ControlThrowable`. Thus a `Try`
     * or a `NonFatal` handler in the block lets the raised error pass. A handler for `Exception` or
     * for `RuntimeException` also lets it pass. A `catch case _: Throwable` handler does not, and
-    * the typed error is lost.
+    * the typed error is lost. A [[traced]] block obeys the same rule.
     *
-    * There are two exceptions to this rule. In a [[traced]] block, the error travels as a
-    * [[Traced]] exception, which is a `RuntimeException`, so a `Try` or a `NonFatal` handler in
-    * that block takes it. In a `scala.concurrent.Future`, a `ControlThrowable` is a fatal error, so
-    * a `Future` whose body raises an error does not complete. Raise the error outside the `Future`.
+    * In a `scala.concurrent.Future`, a `ControlThrowable` is a fatal error, so a `Future` whose
+    * body raises an error does not complete. Raise the error outside the `Future`.
     *
     * @param block
     *   the computation that may raise an error
@@ -448,9 +446,8 @@ object Raise {
     try {
       block
     } catch {
-      case signal: Traced[?] => throw signal
-      case NonFatal(nfex)    => Raise.raise(mapException(nfex))
-      case ex                => throw ex
+      case NonFatal(nfex) => Raise.raise(mapException(nfex))
+      case ex             => throw ex
     }
 
   /** Catches an exception of type `E` and lifts it to an error. For other exceptions, the exception
@@ -477,7 +474,6 @@ object Raise {
     try {
       block
     } catch {
-      case signal: Traced[?] => throw signal
       case NonFatal(nfex) =>
         if (E.runtimeClass.isInstance(nfex)) Raise.raise(nfex.asInstanceOf[E])
         else throw nfex
@@ -1053,16 +1049,20 @@ object Raise {
 
   private[raise4s] class UnsafeTrace[E] extends Unsafe[E] {
 
-    override def raise(error: => E): Nothing = throw Traced(error)(this)
+    override def raise(error: => E): Nothing = throw Raised(Traced(error)(this), this)
   }
 
   /** The exception that wraps the original error in case of tracing. It contains a full stack
     * trace.
+    *
+    * It is an exception only to record the stack trace. The library gives it to [[TraceWith]] and
+    * does not throw it, because a `Try` or a `NonFatal` handler in the [[traced]] block takes a
+    * `RuntimeException`, and the typed error is lost.
+    *
     * @param original
     *   The original error to trace
     * @param tracer
-    *   The identity of the [[traced]] block that owns the error. Without it, a nested [[traced]]
-    *   block takes the errors of an outer one and reads them with the wrong type
+    *   The identity of the [[traced]] block that owns the error
     * @tparam E
     *   The type of the error to trace
     */
@@ -1097,7 +1097,8 @@ object Raise {
   /** Add tracing to a block of code that can raise a logical error. In detail, the logical error is
     * wrapped inside a [[Traced]] exception and processed by the [[TraceWith]] strategy instance.
     * Please, be aware that adding tracing to an error can have a performance impact since a fat
-    * exception with a full stack trace is created.
+    * exception with a full stack trace is created. Tracing does not change where a raised error
+    * goes: the exception handlers in the block have the same effect as without it.
     *
     * <h2>Example</h2>
     * {{{
@@ -1130,8 +1131,9 @@ object Raise {
       given tracedRaise: Raise[Error] = tracer
       block
     } catch
-      case traced: Traced[_] if traced.tracer eq tracer =>
-        tracing.trace(traced.asInstanceOf[Traced[Error]])
-        Raise.raise(traced.original.asInstanceOf[Error])
+      case signal: Raised if signal.owner eq tracer =>
+        val traced = signal.error.asInstanceOf[Traced[Error]]
+        tracing.trace(traced)
+        Raise.raise(traced.original)
   }
 }

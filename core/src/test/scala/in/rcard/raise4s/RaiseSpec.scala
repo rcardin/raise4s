@@ -2,6 +2,7 @@ package in.rcard.raise4s
 
 import in.rcard.raise4s.Raise.*
 import in.rcard.raise4s.Raise.given
+import org.scalatest.EitherValues.*
 import org.scalatest.TryValues.*
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.flatspec.AsyncFlatSpec
@@ -423,6 +424,35 @@ class RaiseSpec extends AsyncFlatSpec with Matchers {
     result shouldBe Left(original)
   }
 
+  it should "map the exception of a tracing strategy that throws the trace" in {
+    given TraceWith[String] = trace => throw trace
+
+    val result = Raise.either[String, Int] {
+      Raise.catching[String, Int] {
+        Raise.traced[String, Int] {
+          Raise.raise("original")
+        }
+      } { _ => "mapped" }
+    }
+
+    result shouldBe Left("mapped")
+  }
+
+  it should "catch the exception of a tracing strategy that throws the trace" in {
+    given TraceWith[Throwable] = trace => throw trace
+    val original               = new Exception("original")
+
+    val result = Raise.either[Throwable, Int] {
+      Raise.catching[Throwable, Int] {
+        Raise.traced[Throwable, Int] {
+          Raise.raise(original)
+        }
+      }
+    }
+
+    result.left.value shouldBe a[Raise.Traced[?]]
+  }
+
   "withError" should "return the value if it is not an error" in {
     val actual = Raise.either {
       Raise.withError[Int, String, Int](s => s.length) { 42 }
@@ -725,6 +755,117 @@ class RaiseSpec extends AsyncFlatSpec with Matchers {
     }
 
     result shouldBe Left("boom")
+  }
+
+  it should "not let a Try in the block take a raised error" in {
+    val seen                = collection.mutable.ListBuffer.empty[String]
+    given TraceWith[String] = trace => seen += trace.original
+
+    val result = Raise.either[String, Int] {
+      traced[String, Int] {
+        Try { Raise.raise("boom"): Int }.getOrElse(0)
+      }
+    }
+
+    result shouldBe Left("boom")
+    seen.toList shouldBe List("boom")
+  }
+
+  it should "not let a NonFatal handler in the block take a raised error" in {
+    val seen                = collection.mutable.ListBuffer.empty[String]
+    given TraceWith[String] = trace => seen += trace.original
+
+    val result = Raise.either[String, Int] {
+      traced[String, Int] {
+        try Raise.raise("boom")
+        catch { case NonFatal(_) => 0 }
+      }
+    }
+
+    result shouldBe Left("boom")
+    seen.toList shouldBe List("boom")
+  }
+
+  it should "not let a RuntimeException handler in the block take a raised error" in {
+    given TraceWith[String] = _ => ()
+
+    val result = Raise.either[String, Int] {
+      traced[String, Int] {
+        try Raise.raise("boom")
+        catch { case _: RuntimeException => 0 }
+      }
+    }
+
+    result shouldBe Left("boom")
+  }
+
+  it should "not let an Exception handler in the block take a raised error" in {
+    given TraceWith[String] = _ => ()
+
+    val result = Raise.either[String, Int] {
+      traced[String, Int] {
+        try Raise.raise("boom")
+        catch { case _: Exception => 0 }
+      }
+    }
+
+    result shouldBe Left("boom")
+  }
+
+  it should "give the strategy a stack trace that shows where the code raised the error" in {
+    def raiseBoom(using Raise[String]): Int = Raise.raise("boom")
+    var methods                             = List.empty[String]
+    given TraceWith[String] = trace => methods = trace.getStackTrace.map(_.getMethodName).toList
+
+    Raise.either[String, Int] {
+      traced[String, Int] {
+        Try(raiseBoom).getOrElse(0)
+      }
+    }
+
+    atLeast(1, methods) should startWith("raiseBoom")
+  }
+
+  it should "leave the error of an outer tracer to that tracer through a Try in a nested block" in {
+    val outerSeen           = collection.mutable.ListBuffer.empty[String]
+    val innerSeen           = collection.mutable.ListBuffer.empty[Int]
+    given TraceWith[String] = trace => outerSeen += trace.original
+    given TraceWith[Int]    = trace => innerSeen += trace.original
+
+    val result = Raise.either[String, Int] {
+      traced[String, Int] {
+        val outer = summon[Raise[String]]
+        Raise.recover[Int, Int] {
+          traced[Int, Int] {
+            Try { outer.raise("boom"): Int }.getOrElse(0)
+          }
+        } { i => i }
+      }
+    }
+
+    result shouldBe Left("boom")
+    outerSeen.toList shouldBe List("boom")
+    innerSeen shouldBe empty
+  }
+
+  it should "not let an inner tracer of the same error type take the outer error through a Try" in {
+    val outerSeen = collection.mutable.ListBuffer.empty[String]
+    val innerSeen = collection.mutable.ListBuffer.empty[String]
+
+    val result = Raise.either[String, Int] {
+      traced[String, Int] {
+        val outer = summon[Raise[String]]
+        Raise.recover[String, Int] {
+          traced[String, Int] {
+            Try { outer.raise("boom"): Int }.getOrElse(0)
+          }(using trace => innerSeen += trace.original)
+        } { _ => 42 }
+      }(using trace => outerSeen += trace.original)
+    }
+
+    result shouldBe Left("boom")
+    outerSeen.toList shouldBe List("boom")
+    innerSeen shouldBe empty
   }
 
   "infix type" should "allow tracking errors in a more concise way" in {
