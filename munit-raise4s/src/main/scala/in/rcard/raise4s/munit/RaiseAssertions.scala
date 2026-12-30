@@ -1,8 +1,7 @@
 package in.rcard.raise4s.munit
 
 import in.rcard.raise4s.Raise
-import munit.Assertions.fail
-import munit.Location
+import munit.{FailException, Location}
 
 import scala.reflect.ClassTag
 
@@ -30,14 +29,11 @@ trait RaiseAssertions {
   def interceptR[Error](
       body: Raise[Error] ?=> Any
   )(implicit ErrorClass: ClassTag[Error], loc: Location): Error = {
-    val result: Error | Any = Raise.run {
-      body
-    }
-    result match
-      case error: Error => error
-      case _ =>
+    Raise.either[Error, Any](body) match
+      case Left(error) => error
+      case Right(_) =>
         val expectedExceptionMsg =
           s"Expected error of type '${ErrorClass.runtimeClass.getName}' but body evaluated successfully"
-        fail(expectedExceptionMsg)
+        throw new FailException(expectedExceptionMsg, loc)
   }
 }

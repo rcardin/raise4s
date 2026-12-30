@@ -51,8 +51,16 @@ lazy val `munit-raise4s` = project
     libraryDependencies ++= commonDependencies ++ `munit-raise4sDependencies`
   )
 
+lazy val `scalatest-raise4s` = project
+  .dependsOn(core)
+  .settings(
+    name         := "scalatest-raise4s",
+    scalaVersion := scala3Version,
+    libraryDependencies ++= `scalatest-raise4sDependencies`
+  )
+
 lazy val raise4s = (project in file("."))
-  .aggregate(core, `cats-raise4s`)
+  .aggregate(core, `cats-raise4s`, `munit-raise4s`, `scalatest-raise4s`)
   .settings(
     scalaVersion := scala3Version
   )
@@ -68,9 +76,13 @@ lazy val commonDependencies = Seq(
 )
 
 lazy val `cats-raise4sDependencies` = Seq(
-  "org.typelevel" %% "cats-core" % "2.12.0"
+  "org.typelevel" %% "cats-core" % "2.13.0"
 )
 
 lazy val `munit-raise4sDependencies` = Seq(
   "org.scalameta" %% "munit" % "1.0.4"
+)
+
+lazy val `scalatest-raise4sDependencies` = Seq(
+  dependencies.scalatest
 )

@@ -35,4 +35,17 @@ class RaiseSuiteSpec extends RaiseSuite {
       "Expected error of type 'java.lang.String' but body evaluated successfully"
     )
   }
+
+  testR("intercept assertion should fail on a success value that has the error type") {
+    val actualException = intercept[FailException] {
+      interceptR[String] {
+        "success"
+      }
+    }
+
+    assertEquals(
+      actualException.getMessage,
+      "Expected error of type 'java.lang.String' but body evaluated successfully"
+    )
+  }
 }

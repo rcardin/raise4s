@@ -1,0 +1,58 @@
+package in.rcard.raise4s
+
+import _root_.cats.data.NonEmptyChain
+import _root_.cats.data.NonEmptyList as CatsNonEmptyList
+
+/** raise4s - Core package.
+  *
+  * This package provides type aliases for the Cats integration.
+  */
+
+/** Type alias for `Raise[cats.data.NonEmptyList[E]]`.
+  *
+  * Provides a convenient shorthand for error accumulation with `NonEmptyList`, ensuring at least
+  * one error is present when raised.
+  *
+  * Example:
+  * {{{
+  * import cats.data.{NonEmptyList => CatsNonEmptyList}
+  * import in.rcard.raise4s.{Raise, RaiseNel}
+  * import in.rcard.raise4s.Raise.accumulating
+  * import in.rcard.raise4s.instances.accumulate.given
+  *
+  * def validatePositive(n: Int)(using Raise[String]): Int =
+  *   if (n > 0) n else Raise.raise(s"$n is not positive")
+  *
+  * val result: RaiseNel[String] ?=> (Int, Int) =
+  *   Raise.accumulate[CatsNonEmptyList, String, (Int, Int)] {
+  *     val a = accumulating { validatePositive(-1) }
+  *     val b = accumulating { validatePositive(-2) }
+  *     (a, b)
+  *   }
+  * }}}
+  */
+type RaiseNel[E] = Raise[CatsNonEmptyList[E]]
+
+/** Type alias for `Raise[NonEmptyChain[E]]`.
+  *
+  * Provides a convenient shorthand for error accumulation with `NonEmptyChain`, ensuring at least
+  * one error is present when raised.
+  *
+  * Example:
+  * {{{
+  * import in.rcard.raise4s.{Raise, RaiseNec}
+  * import in.rcard.raise4s.Raise.accumulating
+  * import in.rcard.raise4s.instances.accumulate.given
+  *
+  * def validatePositive(n: Int)(using Raise[String]): Int =
+  *   if (n > 0) n else Raise.raise(s"$n is not positive")
+  *
+  * val result: RaiseNec[String] ?=> List[Int] =
+  *   Raise.accumulate[NonEmptyChain, String, List[Int]] {
+  *     List(1, -2, 3).map { n =>
+  *       accumulating { validatePositive(n) }
+  *     }
+  *   }
+  * }}}
+  */
+type RaiseNec[E] = Raise[NonEmptyChain[E]]
