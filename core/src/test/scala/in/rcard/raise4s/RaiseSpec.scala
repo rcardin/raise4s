@@ -11,6 +11,7 @@ import java.io.IOException
 import scala.util.Failure
 import scala.util.Success
 import scala.util.Try
+import scala.util.control.NonFatal
 
 class RaiseSpec extends AsyncFlatSpec with Matchers {
 
@@ -895,6 +896,95 @@ class RaiseSpec extends AsyncFlatSpec with Matchers {
         catch { case _: IllegalStateException => 7 }
       }(_ => throw new IllegalStateException("callback"))(identity)
     }
+  }
+
+  it should "not let a Try in the block take a raised error" in {
+    val result = Raise.fold[String, Int, String] {
+      Try { Raise.raise("boom"): Int }.getOrElse(0)
+    }(error => s"error: $error")(value => s"value: $value")
+
+    result shouldBe "error: boom"
+  }
+
+  it should "not let a NonFatal handler in the block take a raised error" in {
+    val result = Raise.fold[String, Int, String] {
+      try Raise.raise("boom")
+      catch { case NonFatal(_) => 0 }
+    }(error => s"error: $error")(value => s"value: $value")
+
+    result shouldBe "error: boom"
+  }
+
+  it should "not let a RuntimeException handler in the block take a raised error" in {
+    val result = Raise.fold[String, Int, String] {
+      try Raise.raise("boom")
+      catch { case _: RuntimeException => 0 }
+    }(error => s"error: $error")(value => s"value: $value")
+
+    result shouldBe "error: boom"
+  }
+
+  it should "leave the error of an outer scope to that scope in a nested block" in {
+    var innerHandlerCalls = 0
+
+    val result = Raise.fold[String, Int, String] {
+      val outer = summon[Raise[String]]
+      Raise.fold[String, Int, Int] {
+        outer.raise("outer")
+      } { _ =>
+        innerHandlerCalls += 1
+        0
+      }(identity)
+    }(error => s"error: $error")(value => s"value: $value")
+
+    result shouldBe "error: outer"
+    innerHandlerCalls shouldBe 0
+  }
+
+  "Raise.either" should "not let a Try in the block take a raised error" in {
+    val result: Either[String, Int] = Raise.either {
+      Try { Raise.raise("boom"): Int }.getOrElse(0)
+    }
+
+    result shouldBe Left("boom")
+  }
+
+  it should "not let a NonFatal handler in the block take a raised error" in {
+    val result: Either[String, Int] = Raise.either {
+      try Raise.raise("boom")
+      catch { case NonFatal(_) => 0 }
+    }
+
+    result shouldBe Left("boom")
+  }
+
+  it should "leave the error of an outer scope to that scope in a nested block" in {
+    val result: Either[String, Either[String, Int]] = Raise.either {
+      val outer = summon[Raise[String]]
+      Raise.either[String, Int] {
+        outer.raise("outer")
+      }
+    }
+
+    result shouldBe Left("outer")
+  }
+
+  it should "leave the error of an outer scope to that scope through a Try in a nested block" in {
+    val result: Either[String, Either[Int, Int]] = Raise.either {
+      Raise.either[Int, Int] {
+        Try { Raise.raise("outer"): Int }.getOrElse(0)
+      }
+    }
+
+    result shouldBe Left("outer")
+  }
+
+  "Raise.recover" should "not let a Try in the block take a raised error" in {
+    val result = Raise.recover[String, Int] {
+      Try { Raise.raise("boom"): Int }.getOrElse(0)
+    }(_ => -1)
+
+    result shouldBe -1
   }
 
   "Raise.tapError" should "invoke callback when error is raised" in {

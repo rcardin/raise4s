@@ -662,27 +662,6 @@ val folded: B =
   }(identity)
 ```
 
-### Try and NonFatal handlers in a Raise block
-
-In version 0.5.0, a `Try` or a `NonFatal` handler in a `Raise` block did not capture a raised error. Now it does. A raised error travels as a `scala.util.boundary.Break`, which is a `RuntimeException`. Thus a handler for `RuntimeException` or `Exception` also captures it.
-
-The old code still compiles, and the compiler gives no warning. But the typed error is lost, and the computation can return a success value. This applies to all the functions that handle a raised error, such as `Raise.either`, `Raise.fold` and `Raise.recover`. Examine each handler in your `Raise` blocks. Then put the `Try` around the `Raise` handler, or use `Raise.catching` in the block, which lets the raised error pass.
-
-```scala 3
-// 0.5.0 returns Left("boom"). Now the Try captures the raised error, and the result is Right(0)
-Raise.either[String, Int] { Try { Raise.raise("boom"): Int }.getOrElse(0) }
-
-// Put the Try around the handler. The result is Success(Left("boom"))
-Try { Raise.either[String, Int] { Raise.raise("boom") } }
-
-// Or use catching in the block. The result is Left("boom")
-Raise.either[String, Int] {
-  Raise.catching { Raise.raise("boom"): Int } { exception => exception.getMessage }
-}
-```
-
-`Raise.catching` raises a typed error for an exception. To return a fallback value for the exceptions, see [Keeping the exception handlers](#keeping-the-exception-handlers).
-
 ### Changes in the `cats-raise4s` module
 
 The following table shows the changes in the `cats-raise4s` module. See its [README.md](cats-raise4s/README.md) file for the details.

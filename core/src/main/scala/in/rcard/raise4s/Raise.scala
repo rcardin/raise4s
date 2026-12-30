@@ -1,8 +1,6 @@
 package in.rcard.raise4s
 
 import scala.reflect.ClassTag
-import scala.util.boundary
-import scala.util.boundary.break
 import scala.util.control.ControlThrowable
 import scala.util.control.NoStackTrace
 import scala.util.control.NonFatal
@@ -10,7 +8,6 @@ import scala.util.Try
 import scala.util.Success
 import scala.util.Failure
 import scala.collection.mutable.ArrayBuffer
-import scala.util.boundary.Label
 
 type Raise[E] = Raise.Unsafe[E]
 
@@ -96,26 +93,17 @@ object Raise {
     * // result will be "Cannot divide by zero"
     * }}}
     *
-    * <h2>Try and NonFatal handlers in the block</h2>
+    * <h2>Exception handlers in the block</h2>
     *
-    * A raised error travels to its handler as a `scala.util.boundary.Break`, which is a
-    * `RuntimeException`. Thus a `Try` or a `NonFatal` handler between the raise and `fold` captures
-    * the signal. The typed error is lost, and the compiler gives no warning. This also applies to
-    * the handlers that use `fold`, such as [[either]] and [[recover]]. In version 0.5.0, these
-    * captures did not occur.
+    * A raised error travels to its handler as a `scala.util.control.ControlThrowable`. Thus a `Try`
+    * or a `NonFatal` handler in the block lets the raised error pass. A handler for `Exception` or
+    * for `RuntimeException` also lets it pass. A `catch case _: Throwable` handler does not, and
+    * the typed error is lost.
     *
-    * {{{
-    * // The Try takes the signal. The result is Right(0), not Left("boom")
-    * Raise.either[String, Int] { Try { Raise.raise("boom"): Int }.getOrElse(0) }
-    *
-    * // Put the Try around the handler. The result is Success(Left("boom"))
-    * Try { Raise.either[String, Int] { Raise.raise("boom") } }
-    *
-    * // Or use catching in the block, which lets the signal pass. The result is Left("boom")
-    * Raise.either[String, Int] {
-    *   Raise.catching { Raise.raise("boom"): Int } { exception => exception.getMessage }
-    * }
-    * }}}
+    * There are two exceptions to this rule. In a [[traced]] block, the error travels as a
+    * [[Traced]] exception, which is a `RuntimeException`, so a `Try` or a `NonFatal` handler in
+    * that block takes it. In a `scala.concurrent.Future`, a `ControlThrowable` is a fatal error, so
+    * a `Future` whose body raises an error does not complete. Raise the error outside the `Future`.
     *
     * @param block
     *   the computation that may raise an error
@@ -133,13 +121,14 @@ object Raise {
     *   the type of the result of the handler
     */
   def fold[E, A, B](block: Raise[E] ?=> A)(onError: E => B)(onSuccess: A => B): B = {
-    val outcome: Either[E, B] = boundary {
-      given eff: Raise[E] = new Raise.Unsafe[E] {
-        def raise(error: => E): Nothing =
-          break(Left(error))
-      }
-      Right(onSuccess(block))
+    val eff: Raise[E] = new Raise.Unsafe[E] {
+      def raise(error: => E): Nothing = throw Raised(error, this)
     }
+    val outcome: Either[E, B] =
+      try Right(onSuccess(block(using eff)))
+      catch {
+        case signal: Raised if signal.owner eq eff => Left(signal.error.asInstanceOf[E])
+      }
     outcome match {
       case Left(error)   => onError(error)
       case Right(result) => result
@@ -459,9 +448,9 @@ object Raise {
     try {
       block
     } catch {
-      case signal: (boundary.Break[?] | Traced[?]) => throw signal
-      case NonFatal(nfex)                          => Raise.raise(mapException(nfex))
-      case ex                                      => throw ex
+      case signal: Traced[?] => throw signal
+      case NonFatal(nfex)    => Raise.raise(mapException(nfex))
+      case ex                => throw ex
     }
 
   /** Catches an exception of type `E` and lifts it to an error. For other exceptions, the exception
@@ -488,7 +477,7 @@ object Raise {
     try {
       block
     } catch {
-      case signal: (boundary.Break[?] | Traced[?]) => throw signal
+      case signal: Traced[?] => throw signal
       case NonFatal(nfex) =>
         if (E.runtimeClass.isInstance(nfex)) Raise.raise(nfex.asInstanceOf[E])
         else throw nfex
@@ -787,6 +776,10 @@ object Raise {
     }
     (errors.reverse, results.reverse)
   }
+
+  private[raise4s] final class Raised(val error: Any, val owner: AnyRef)
+      extends ControlThrowable
+      with NoStackTrace
 
   /** An effect that represents the ability to raise an error of type `E`. */
   trait Unsafe[-E] {
