@@ -1,5 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const API_THEME = '/raise4s/api-theme.css';
@@ -15,6 +15,19 @@ export function dress(html, href) {
 	return html.includes(link) ? html : html.replace('</head>', `${link}</head>`);
 }
 
+/**
+ * Makes plain text of each link to MUnit, because Scaladoc writes a relative link for each inherited
+ * MUnit type and the site has no page of MUnit. Only `munit/` is named here, so that the check of
+ * the site still finds each other absent page.
+ */
+function unlinkMunit(html, name) {
+	const api = 'https://api.invalid';
+	return html.replace(/(<a\b[^>]*?) href="([^"]*)"/g, (anchor, start, href) => {
+		const url = URL.parse(href, `${api}/${name}`);
+		return url?.origin === api && url.pathname.startsWith('/munit/') ? start : anchor;
+	});
+}
+
 /** Replaces `to` with the Scaladoc in `from`, so that no page of an older run stays in the site. */
 export function copyApi({ from, to }) {
 	if (!existsSync(from)) {
@@ -25,7 +38,8 @@ export function copyApi({ from, to }) {
 	for (const entry of readdirSync(to, { recursive: true, withFileTypes: true })) {
 		if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
 		const file = join(entry.parentPath, entry.name);
-		writeFileSync(file, dress(readFileSync(file, 'utf8'), API_THEME));
+		const name = relative(to, file).split(sep).join('/');
+		writeFileSync(file, dress(unlinkMunit(readFileSync(file, 'utf8'), name), API_THEME));
 	}
 }
 

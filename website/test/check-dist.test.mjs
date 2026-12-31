@@ -134,8 +134,10 @@ test('text that looks like a link is not a link', () => {
 	assert.deepEqual(problems(withBody(body)), []);
 });
 
-test('the links inside the Scaladoc pages are not checked', () => {
-	assert.deepEqual(problems({ 'api/x.html': '<a href="nope.html">x</a>' }), []);
+test('a broken link inside a Scaladoc page is named', () => {
+	assert.deepEqual(problems({ 'api/x.html': '<a href="nope.html">x</a>' }), [
+		'api/x.html: broken link nope.html',
+	]);
 });
 
 test('the Scaladoc pages and their stylesheet must be there', () => {

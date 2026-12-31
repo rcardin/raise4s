@@ -96,7 +96,7 @@ export function checkDist({ dist, version }) {
 	};
 
 	for (const name of files) {
-		if (name.endsWith('.html') && !name.startsWith('api/')) checkLinks(name, pageOf(name).links);
+		if (name.endsWith('.html')) checkLinks(name, pageOf(name).links);
 	}
 
 	const requirePage = (name, texts, links = []) => {

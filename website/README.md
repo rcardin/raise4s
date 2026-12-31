@@ -6,7 +6,7 @@ The pages are in `src/content/docs/`, with one directory for each part of the do
 
 ## Run and build
 
-You need Node 22 or later. Run these commands in this directory:
+You need Node 22.12.0 or later. Run these commands in this directory:
 
 | Command | Effect |
 |:---|:---|

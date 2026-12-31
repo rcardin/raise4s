@@ -135,6 +135,52 @@ test('a release with no site stops the site build with a message that names the 
 	assert.equal(withSite.status, 0);
 });
 
+const tagCheck = build.steps.findIndex((step) => step.run?.includes('GITHUB_REF_NAME'));
+
+/** Runs the step that compares the pushed tag with the version of the site. */
+function checkTag(tags, ref) {
+	const cwd = join(repository({ tags }), 'website');
+	cpSync(join(import.meta.dirname, '..', 'scripts'), join(cwd, 'scripts'), { recursive: true });
+	// The runner starts a step with the same `-e` flag.
+	return spawnSync('bash', ['-e', '-c', build.steps[tagCheck].run], {
+		cwd,
+		encoding: 'utf8',
+		env: { ...process.env, GITHUB_REF_NAME: ref },
+	});
+}
+
+test('a push checks the tag against the site version before anything is built or uploaded', () => {
+	assert.notEqual(tagCheck, -1);
+	assert.equal(build.steps[tagCheck].if, "github.event_name == 'push'");
+	assert.equal(build.steps[tagCheck]['working-directory'], 'website');
+	assert.ok(indexOf(build, 'website/package.json') < tagCheck);
+	for (const part of ['sbt unidoc', 'upload-pages-artifact']) {
+		assert.ok(indexOf(build, part) > tagCheck, part);
+	}
+});
+
+test('a pushed tag that the site would not show stops the site build and names both versions', () => {
+	const cases = [
+		{ tags: ['v0.5.0', 'v0.6'], ref: 'v0.6', shown: 'v0.5.0' },
+		{ tags: ['v0.7.0', 'v0.6.1'], ref: 'v0.6.1', shown: 'v0.7.0' },
+	];
+	for (const { tags, ref, shown } of cases) {
+		const step = checkTag(tags, ref);
+		assert.equal(
+			step.stdout,
+			`::error::the pushed tag is ${ref} but the site would show ${shown}: ` +
+				'a release tag must be vX.Y.Z and the highest stable tag in its history\n',
+		);
+		assert.equal(step.status, 1);
+	}
+});
+
+test('a pushed tag that the site shows passes the check', () => {
+	const step = checkTag(['v0.5.0', 'v0.6.0'], 'v0.6.0');
+	assert.equal(step.stdout, '');
+	assert.equal(step.status, 0, step.stderr);
+});
+
 test('only the deploy job can write to Pages, and the site jobs use no secret', () => {
 	assert.deepEqual(build.permissions, { contents: 'read' });
 	assert.deepEqual(deploy.permissions, { pages: 'write', 'id-token': 'write' });

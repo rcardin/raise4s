@@ -44,6 +44,25 @@ test('the copy replaces the old one and dresses each page', () => {
 	assert.equal(readFileSync(join(from, 'index.html'), 'utf8'), '<head></head>');
 });
 
+test('a link to a page of MUnit becomes plain text, and each other link stays', () => {
+	const root = tempDir();
+	const from = join(root, 'unidoc');
+	const to = join(root, 'api');
+	mkdirSync(join(from, 'in', 'rcard'), { recursive: true });
+	const kept =
+		'<a href="munit/Own.html">Own</a>' +
+		'<a href="../../nope/Absent.html">Absent</a>' +
+		'<a href="https://example.org/munit/x.html">x</a>';
+	writeFileSync(
+		join(from, 'in', 'rcard', 'a.html'),
+		`<a href="../../munit/FunFixtures$FunFixture$.html" t="n">FunFixture</a>${kept}`,
+	);
+
+	copyApi({ from, to });
+
+	assert.equal(readFileSync(join(to, 'in', 'rcard', 'a.html'), 'utf8'), `<a t="n">FunFixture</a>${kept}`);
+});
+
 test('an absent Scaladoc is an error that names the command to run', () => {
 	const root = tempDir();
 	const from = join(root, 'unidoc');
