@@ -1,9 +1,20 @@
+# A release is a `v*` tag. The tag publishes the library to Maven Central. Then the documentation
+# site is built from the same commit and deployed to GitHub Pages, only if the publication succeeded.
+#
+# A release candidate, which is a tag with a hyphen, publishes the library and leaves the site as it
+# is.
+#
+# The manual trigger deploys the site again, for example after a failure of GitHub Pages. Start it
+# from `main`. It takes the scripts from that branch, but it builds the latest stable tag that is on
+# Maven Central and never the branch.
 name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 jobs:
   publish:
+    if: github.event_name == 'push'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -20,3 +31,73 @@ jobs:
           PGP_SECRET: ${{ secrets.PGP_SECRET }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
           SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+
+  site-build:
+    needs: publish
+    # `!cancelled()` lets the job run after a skipped `publish`, but it also removes the default
+    # check of its result. Thus, the condition names the good result of each trigger.
+    if: >-
+      ${{ !cancelled() && (
+        (github.event_name == 'push' && needs.publish.result == 'success' && !contains(github.ref_name, '-')) ||
+        (github.event_name == 'workflow_dispatch' && needs.publish.result == 'skipped')
+      ) }}
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The version of the site comes from the tags.
+          fetch-depth: 0
+      - name: Move to the latest published release
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          tag=$(website/bin/latest-release)
+          website/bin/check-published "${tag#v}"
+          git checkout --detach "$tag"
+      - name: Check that the release has a site
+        run: |
+          if [ ! -f website/package.json ]; then
+            echo "::error::$(git describe --tags --always) has no website/ directory, so there is no site to build"
+            exit 1
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: sbt
+      - run: sbt unidoc
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+        working-directory: website
+      - run: npm test
+        working-directory: website
+      - run: npm run build
+        working-directory: website
+      - run: npm run check
+        working-directory: website
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+
+  site-deploy:
+    needs: site-build
+    # On the manual trigger `publish` is skipped, and the default check then skips this job too.
+    if: ${{ !cancelled() && needs.site-build.result == 'success' }}
+    runs-on: ubuntu-22.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

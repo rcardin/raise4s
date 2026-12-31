@@ -1,0 +1,56 @@
+<button type="button" class="theme-toggle" data-theme-toggle aria-label="Change the colour theme">
+	<svg class="to-dark" viewBox="0 0 24 24" aria-hidden="true">
+		<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path>
+	</svg>
+	<svg class="to-light" viewBox="0 0 24 24" aria-hidden="true">
+		<circle cx="12" cy="12" r="4.5"></circle>
+		<path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"></path>
+	</svg>
+</button>
+
+<script>
+	// The key and the attribute that the `ThemeProvider` of Starlight reads before the first paint.
+	const storageKey = 'starlight-theme';
+	const root = document.documentElement;
+
+	for (const button of document.querySelectorAll('[data-theme-toggle]')) {
+		button.addEventListener('click', () => {
+			root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+			localStorage.setItem(storageKey, root.dataset.theme);
+		});
+	}
+
+	// A reader who made no choice follows the system.
+	matchMedia('(prefers-color-scheme: light)').addEventListener('change', (event) => {
+		if (!localStorage.getItem(storageKey)) root.dataset.theme = event.matches ? 'light' : 'dark';
+	});
+</script>
+
+<style>
+	.theme-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 43px;
+		height: 36px;
+		border: 2px solid var(--r4s-line-strong);
+		border-radius: 999px;
+		background: var(--r4s-surface);
+		color: var(--r4s-text);
+		cursor: pointer;
+	}
+
+	svg {
+		width: 18px;
+		height: 18px;
+		fill: currentColor;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+
+	:global([data-theme='dark']) .to-dark,
+	:global([data-theme='light']) .to-light {
+		display: none;
+	}
+</style>
