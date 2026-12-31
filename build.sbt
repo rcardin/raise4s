@@ -2,8 +2,7 @@ inThisBuild(
   List(
     organization := "in.rcard.raise4s",
     homepage     := Some(url("https://github.com/rcardin")),
-    // Alternatively License.Apache2 see https://github.com/sbt/librarymanagement/blob/develop/core/src/main/scala/sbt/librarymanagement/License.scala
-    licenses := List("Apache-2.0" -> url("http://www.apache.org/licenses/LICENSE-2.0")),
+    licenses     := List(License.MIT),
     developers := List(
       Developer(
         "rcardin",
@@ -14,10 +13,6 @@ inThisBuild(
     )
   )
 )
-
-ThisBuild / sonatypeCredentialHost := "s01.oss.sonatype.org"
-sonatypeRepository                 := "https://s01.oss.sonatype.org/service/local"
-sonatypeProfileName                := "in.rcard"
 
 name := "raise4s"
 //version := "0.0.1-SNAPSHOT"
@@ -62,7 +57,10 @@ lazy val `scalatest-raise4s` = project
 lazy val raise4s = (project in file("."))
   .aggregate(core, `cats-raise4s`, `munit-raise4s`, `scalatest-raise4s`)
   .settings(
-    scalaVersion := scala3Version
+    scalaVersion := scala3Version,
+    // The root has no sources, so its artifact would be empty. Keep the skip in this project only:
+    // in ThisBuild every module inherits it, and nothing is published.
+    publish / skip := true
   )
 
 lazy val dependencies =
