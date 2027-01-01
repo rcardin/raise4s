@@ -125,3 +125,26 @@ test('the shadows of Starlight are off', () => {
 	const dark = block(read('src/styles/custom.css'), '\n:root,');
 	for (const size of ['sm', 'md', 'lg']) assert.ok(dark.includes(`--sl-shadow-${size}: none;`), size);
 });
+
+// Starlight and Expressive Code round these parts by themselves. No file of the site names them.
+test('the parts that Starlight rounds are square', () => {
+	const css = read('src/styles/custom.css').replace(/\/\*[\s\S]*?\*\//g, '');
+	for (const part of [
+		'starlight-menu-button button',
+		'mobile-starlight-toc .toggle',
+		'.expressive-code .frame',
+		'.expressive-code pre',
+		'.expressive-code .copy button',
+		'.expressive-code .copy button div',
+	]) {
+		const at = css.indexOf(part);
+		assert.notEqual(at, -1, `no rule for ${part}`);
+		assert.ok(css.slice(at, css.indexOf('}', at)).includes('border-radius: 0;'), part);
+	}
+	assert.ok(block(css, '\n:root,').includes('--sl-search-corners: 0px;'));
+});
+
+// A drawing that is made smaller to fit a phone has labels that nobody can read.
+test('the rails diagram keeps its size and scrolls on a narrow screen', () => {
+	assert.match(read('src/components/Landing.astro'), /\.rails svg \{[^}]*min-width: 1160px;/);
+});

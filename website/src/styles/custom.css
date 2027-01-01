@@ -45,6 +45,7 @@
 	--sl-color-hairline: var(--r4s-line);
 	--sl-color-hairline-shade: var(--r4s-line);
 
+	--sl-search-corners: 0px;
 	--sl-shadow-sm: none;
 	--sl-shadow-md: none;
 	--sl-shadow-lg: none;
@@ -245,6 +246,25 @@ site-search dialog {
 #starlight__search mark {
 	background: var(--r4s-ok-tint);
 	color: var(--r4s-text);
+}
+
+/* Starlight and Expressive Code round these parts by themselves. */
+starlight-menu-button button {
+	border: 1px solid var(--r4s-line);
+	border-radius: 0;
+	background: transparent;
+	color: var(--r4s-text);
+}
+
+mobile-starlight-toc .toggle {
+	border-radius: 0;
+}
+
+.expressive-code .frame,
+.expressive-code pre,
+.expressive-code .copy button,
+.expressive-code .copy button div {
+	border-radius: 0;
 }
 
 /* ---------- sidebar ---------- */
