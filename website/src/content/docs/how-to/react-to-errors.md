@@ -3,7 +3,7 @@ title: React to errors
 description: Ignore an error, consume it in a callback, or observe it.
 ---
 
-The examples use the `User` type and the `findUserById` function of [Getting started](/raise4s/tutorials/getting-started/).
+The examples use the `User` type and the `findUserById` function of [Getting started](/tutorials/getting-started/).
 
 Some blocks of code return `Unit` and only do side effects. The library has two handlers for such blocks.
 

@@ -6,7 +6,7 @@ import { copyApi, dress } from '../scripts/copy-api.mjs';
 import { runScript, websiteCopy } from './script-fixture.mjs';
 import { tempDir } from './temp-dir.mjs';
 
-const href = '/raise4s/api-theme.css';
+const href = '/api-theme.css';
 const link = `<link rel="stylesheet" href="${href}">`;
 
 test('the stylesheet is the last element of the head', () => {

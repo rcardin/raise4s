@@ -62,4 +62,4 @@ The above code does not compile:
 [error] one error found
 ```
 
-To execute a function that raises errors, continue with [The Raise DSL](/raise4s/explanation/the-raise-dsl/).
+To execute a function that raises errors, continue with [The Raise DSL](/explanation/the-raise-dsl/).

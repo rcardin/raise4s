@@ -8,4 +8,4 @@
 
 Integration of the Raise DSL with some useful Cats data structures.
 
-The documentation is at <https://rcardin.github.io/raise4s/how-to/use-with-cats/>.
+The documentation is at <https://raise4s.io/how-to/use-with-cats/>.

@@ -5,7 +5,7 @@ description: Go from the Raise context to Either, Option, Try or a nullable valu
 
 What if we want to convert a computation in the `Raise[E]` context to an `Either[E, A]`, an `Option[A]`, or a nullable value? The library has a builder for each of these types.
 
-Let's start with `Either[E, A]`. The `either` builder converts the result of the [`findUserById`](/raise4s/tutorials/getting-started/) function to an `Either[Error, User]`:
+Let's start with `Either[E, A]`. The `either` builder converts the result of the [`findUserById`](/tutorials/getting-started/) function to an `Either[Error, User]`:
 
 ```scala
 val maybeUser: Either[Error, User] =
@@ -73,7 +73,7 @@ val maybeUserWithNull: User | Null =
 // maybeUserWithNull is null
 ```
 
-The `value` function is available for `Option[A]` and `Try[A]` also. For an `Option[A]`, the function raises `None`. For a `Try[A]`, the function raises the `Throwable` of the `Failure`. The example uses the `findUserByIdWithEx` function of [Handle exceptions](/raise4s/how-to/handle-exceptions/):
+The `value` function is available for `Option[A]` and `Try[A]` also. For an `Option[A]`, the function raises `None`. For a `Try[A]`, the function raises the `Throwable` of the `Failure`. The example uses the `findUserByIdWithEx` function of [Handle exceptions](/how-to/handle-exceptions/):
 
 ```scala
 import scala.util.Try

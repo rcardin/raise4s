@@ -77,7 +77,7 @@ val folded: B =
 
 ## Changes in the `cats-raise4s` module
 
-The following table shows the changes in the `cats-raise4s` module. See [Use Raise4s with Cats](/raise4s/how-to/use-with-cats/) for the details.
+The following table shows the changes in the `cats-raise4s` module. See [Use Raise4s with Cats](/how-to/use-with-cats/) for the details.
 
 | Old name or form (0.5.0) | New name or form |
 |:---|:---|

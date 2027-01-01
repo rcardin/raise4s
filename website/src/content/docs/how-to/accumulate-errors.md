@@ -3,7 +3,7 @@ title: Accumulate errors
 description: Collect all the errors of a computation, and not only the first one.
 ---
 
-What if we want to accumulate more than one error in a dedicated data structure? For example, we have a list of ids, and we want to retrieve all the associated users. We use the `findUserById` function of [Getting started](/raise4s/tutorials/getting-started/).
+What if we want to accumulate more than one error in a dedicated data structure? For example, we have a list of ids, and we want to retrieve all the associated users. We use the `findUserById` function of [Getting started](/tutorials/getting-started/).
 
 ```scala
 def findUsersByIds(ids: List[String]): List[User] raises List[Error]
@@ -108,7 +108,7 @@ The `accumulate` function has three type parameters:
 
 The result of `Raise.accumulate[M, Error, A]` has the type `Raise[M[Error]] ?=> A`. The function returns the happy path, or it raises all the accumulated errors.
 
-The collector type needs a given instance of the `Raise.AccumulateCollector[M]` type class. The `core` module has the instance for `List`. The [`cats-raise4s`](/raise4s/how-to/use-with-cats/#collectors-for-the-accumulate-dsl) module adds the instances for `NonEmptyList` and `NonEmptyChain`.
+The collector type needs a given instance of the `Raise.AccumulateCollector[M]` type class. The `core` module has the instance for `List`. The [`cats-raise4s`](/how-to/use-with-cats/#collectors-for-the-accumulate-dsl) module adds the instances for `NonEmptyList` and `NonEmptyChain`.
 
 Each `accumulating` block intercepts the error that its code raises and adds the error to the accumulated errors. The `accumulating` function does not return a value of type `A`. It returns a `Raise.LazyValue[A]`. The first time the code uses a `LazyValue[A]` as an `A`, the library applies an implicit conversion. If the `accumulating` block had an error, the conversion stops the `accumulate` block, and the `accumulate` function raises all the accumulated errors. Thus, call all the `accumulating` functions before you use the first `LazyValue`.
 
