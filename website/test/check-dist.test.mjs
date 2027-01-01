@@ -12,8 +12,9 @@ const page = (body) => `<!doctype html><html><head></head><body>${body}</body></
 
 const landing = page(`
 	<h1 id="_top">Typed errors,<br><span>no wrappers.</span></h1>
-	<p>The Raise DSL for Scala 3. Your function returns the value and says which error it can
-	raise. The compiler checks the rest.</p>
+	<p>// the Raise DSL for Scala 3</p>
+	<p>Your function returns the value and says which error it can raise.
+	The compiler checks the rest.</p>
 	<a href="/tutorials/getting-started/">Get started</a>
 	<a href="/api/">API</a>
 	<code>"in.rcard.raise4s" %% "core" % "1.2.3"</code>
@@ -36,8 +37,8 @@ function site(changes = {}) {
 		'reference/modules/index.html': page(''),
 		'api/index.html': apiPage,
 		'api/in/rcard/raise4s.html': apiPage,
-		'api-theme.css': '@font-face { src: url("fonts/nunito.woff2") }',
-		'fonts/nunito.woff2': '',
+		'api-theme.css': '@font-face { src: url("fonts/jetbrains-mono.woff2") }',
+		'fonts/jetbrains-mono.woff2': '',
 		...changes,
 	};
 	for (const [name, content] of Object.entries(files)) {
@@ -75,11 +76,11 @@ test('the landing page and the getting started page show the current version', (
 });
 
 test('the landing page has its headline, its sentence, its example and its links', () => {
-	const sentence =
-		'The Raise DSL for Scala 3. Your function returns the value and says which error it can raise. The compiler checks the rest.';
+	const sentence = 'Your function returns the value and says which error it can raise. The compiler checks the rest.';
 	for (const [part, problem] of [
 		['Typed errors,', 'does not show Typed errors,'],
 		['no wrappers.', 'does not show no wrappers.'],
+		['// the Raise DSL for Scala 3', 'does not show // the Raise DSL for Scala 3'],
 		['The compiler checks the rest.', `does not show ${sentence}`],
 		['findUserById', 'does not show findUserById'],
 		['/tutorials/getting-started/', 'has no link to /tutorials/getting-started/'],
@@ -146,8 +147,8 @@ test('the Scaladoc pages and their stylesheet must be there', () => {
 });
 
 test('the fonts of the Scaladoc stylesheet must be there', () => {
-	assert.deepEqual(problems({ 'fonts/nunito.woff2': null }), [
-		'api-theme.css: broken link fonts/nunito.woff2',
+	assert.deepEqual(problems({ 'fonts/jetbrains-mono.woff2': null }), [
+		'api-theme.css: broken link fonts/jetbrains-mono.woff2',
 	]);
 });
 

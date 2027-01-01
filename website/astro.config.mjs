@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 import starlightLinksValidator from 'starlight-links-validator';
 import { remarkVersion } from './scripts/remark-version.mjs';
 import { currentVersion } from './scripts/version.mjs';
-import { codeTheme, raiseSyntax } from './src/styles/code-theme.mjs';
+import { codeThemes, raiseSyntax } from './src/styles/code-theme.mjs';
 
 const version = currentVersion();
 
@@ -20,8 +20,6 @@ export default defineConfig({
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/rcardin/raise4s' }],
 			editLink: { baseUrl: 'https://github.com/rcardin/raise4s/edit/main/website/' },
 			customCss: [
-				'@fontsource-variable/fredoka',
-				'@fontsource-variable/nunito',
 				'@fontsource-variable/jetbrains-mono',
 				'./src/styles/custom.css',
 			],
@@ -32,16 +30,16 @@ export default defineConfig({
 				ThemeSelect: './src/components/ThemeSelect.astro',
 			},
 			expressiveCode: {
-				// One theme, because the code blocks are dark in the light theme too.
-				themes: [codeTheme],
+				// Starlight uses the dark one or the light one with the theme of the page.
+				themes: codeThemes,
 				shiki: { langs: [raiseSyntax], langAlias: { sbt: 'scala' } },
 				// The colours of the design have a good contrast. Do not let the plugin change them.
 				minSyntaxHighlightingColorContrast: 0,
 				defaultProps: { frame: 'none' },
 				styleOverrides: {
-					borderColor: '#1d1b3a',
-					borderRadius: '18px',
-					borderWidth: '2px',
+					borderColor: 'var(--r4s-line)',
+					borderRadius: '0',
+					borderWidth: '1px',
 					codeFontFamily: 'var(--sl-font-mono)',
 					codeFontSize: '0.9375rem',
 					codeLineHeight: '1.7',

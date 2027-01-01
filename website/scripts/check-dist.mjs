@@ -13,7 +13,8 @@ const BASE = '/';
 const LANDING_TEXT = [
 	'Typed errors,',
 	'no wrappers.',
-	'The Raise DSL for Scala 3. Your function returns the value and says which error it can raise. The compiler checks the rest.',
+	'// the Raise DSL for Scala 3',
+	'Your function returns the value and says which error it can raise. The compiler checks the rest.',
 	'findUserById',
 ];
 const LANDING_LINKS = [

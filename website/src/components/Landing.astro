@@ -1,36 +1,31 @@
 ---
-import { Code } from '@astrojs/starlight/components';
 import { href } from '../href.mjs';
-
-const example = `def findUserById(id: String): User raises Error =
-  if (id == "42") User(id, "Alice")
-  else Raise.raise(UserNotFound(id))`;
 
 const pillars = [
 	{
 		name: 'Tutorials',
-		color: '#ffd84d',
+		dir: 'tutorials/',
 		text: 'A lesson that takes you from the dependency to your first typed error.',
 		action: 'Start the tutorial',
 		page: 'tutorials/getting-started/',
 	},
 	{
 		name: 'How-to guides',
-		color: '#ff6b6b',
+		dir: 'how-to/',
 		text: 'Steps for one task: handle, recover, accumulate, convert, test.',
 		action: 'Find a guide',
 		page: 'how-to/handle-exceptions/',
 	},
 	{
 		name: 'Explanation',
-		color: '#34d39f',
+		dir: 'explanation/',
 		text: 'How the Raise DSL works and why it has this shape.',
 		action: 'Read the ideas',
 		page: 'explanation/the-raise-dsl/',
 	},
 	{
 		name: 'Reference',
-		color: '#5ab8ff',
+		dir: 'reference/',
 		text: 'The modules, and the API generated from the sources.',
 		action: 'Open the reference',
 		page: 'reference/modules/',
@@ -51,32 +46,67 @@ const modules = [
 {/* `not-content` keeps the styles of the Markdown pages away from this page. */}
 <div class="landing not-content">
 	<section class="hero">
-		<div>
-			<h1 id="_top">Typed errors, <br /><span class="highlight">no wrappers.</span></h1>
+		<div class="pitch">
+			<p class="eyebrow">// the Raise DSL for Scala 3</p>
+			{/* The two rails: the value on the green line, the error on the red line. */}
+			<h1 id="_top">
+				<span class="rail ok">Typed errors,</span>
+				<span class="rail err">no wrappers.</span>
+			</h1>
 			<p class="lede">
-				The Raise DSL for Scala 3. Your function returns the value and says which error it can raise. The
-				compiler checks the rest.
+				Your function returns the value and says which error it can raise. The compiler checks the rest.
 			</p>
 			<p class="actions">
-				<a class="button primary" href={href('tutorials/getting-started/')}>Get started</a>
-				<a class="button" href={href('api/')}>API</a>
+				<a class="button primary" href={href('tutorials/getting-started/')}>get started</a>
+				<a class="button" href={href('api/')}>api</a>
 			</p>
-			<code class="install">"in.rcard.raise4s" %% "core" % "{import.meta.env.RAISE4S_VERSION}"</code>
+			<code class="install"
+				><span aria-hidden="true">$</span> "in.rcard.raise4s" %% "core" % "{import.meta.env.RAISE4S_VERSION}"</code
+			>
 		</div>
-		<div class="hero-code"><Code code={example} lang="scala" /></div>
+		{
+			/*
+			 * The example is markup and not a code block of Expressive Code, because each line has the
+			 * label of its rail in the place of the line number.
+			 */
+		}
+		<figure class="example" aria-label="An example: a function that returns a user or raises an error">
+			<figcaption><span>UserService.scala</span><span>scala 3</span></figcaption>
+			<pre><code><span class="line"><span class="mark">1</span><span><i>def</i> findUserById(id: String): <b class="ok">User</b> <i>raises</i> <b class="err">Error</b> =</span></span><span class="line ok"><span class="mark">ok</span><span>  <i>if</i> (id == "42") User(id, "Alice")</span></span><span class="line err"><span class="mark">err</span><span>  <i>else</i> Raise.raise(UserNotFound(id))</span></span></code></pre>
+		</figure>
+	</section>
+
+	<section class="panel rails">
+		<svg
+			viewBox="0 0 1160 170"
+			role="img"
+			aria-label="Two rails. The green rail carries the value. At Raise.raise a switch sends the computation to the red rail. At recover the red rail joins the green rail again."
+		>
+			<path class="track ok" d="M24 56H1136"></path>
+			<path class="track err" d="M420 56L480 124H1136"></path>
+			<path class="track err" d="M760 124L820 56"></path>
+			<rect class="station ok" x="132" y="48" width="16" height="16"></rect>
+			<rect class="station err" x="412" y="48" width="16" height="16"></rect>
+			<rect class="station ok" x="812" y="48" width="16" height="16"></rect>
+			<text x="140" y="32" text-anchor="middle">findUserById</text>
+			<text x="420" y="32" text-anchor="middle">Raise.raise</text>
+			<text x="820" y="32" text-anchor="middle">recover</text>
+			<text class="ok" x="1136" y="40" text-anchor="end">value: User</text>
+			<text class="err" x="1136" y="150" text-anchor="end">error: Error</text>
+		</svg>
 	</section>
 
 	<section aria-labelledby="documentation">
-		<p class="eyebrow">Documentation</p>
+		<p class="eyebrow">// documentation</p>
 		<h2 id="documentation">Four ways in</h2>
-		<ul class="pillars">
+		<ul class="panel rows">
 			{
-				pillars.map(({ name, color, text, action, page }) => (
-					<li class="card">
-						<h3 style={`--dot: ${color}`}>{name}</h3>
-						<p>{text}</p>
-						<a href={href(page)}>
-							{action} <span aria-hidden="true">→</span>
+				pillars.map(({ name, dir, text, action, page }) => (
+					<li>
+						<a href={href(page)} aria-label={`${name}. ${text} ${action}`}>
+							<span class="name">{dir}</span>
+							<span class="text">{text}</span>
+							<span aria-hidden="true">→</span>
 						</a>
 					</li>
 				))
@@ -85,19 +115,21 @@ const modules = [
 	</section>
 
 	<section aria-labelledby="modules">
-		<p class="eyebrow">Modules</p>
+		<p class="eyebrow">// modules</p>
 		<h2 id="modules">Take what you need</h2>
-		<ul class="modules card">
+		<ul class="panel rows">
 			{
 				modules.map(({ name, text }) => (
 					<li>
-						<code>{name}</code>
-						<span>{text}</span>
+						<div>
+							<code class="name">{name}</code>
+							<span class="text">{text}</span>
+						</div>
 					</li>
 				))
 			}
 		</ul>
-		<a href={href('reference/modules/')}>
+		<a class="more" href={href('reference/modules/')}>
 			See the modules <span aria-hidden="true">→</span>
 		</a>
 	</section>
@@ -105,16 +137,18 @@ const modules = [
 
 <style>
 	.landing {
-		padding-block: 4.3rem 2.5rem;
+		padding-block: 4rem 2.5rem;
+		font-size: 0.9375rem;
+		line-height: 1.6;
 	}
 
 	section + section {
-		margin-top: 3.7rem;
+		margin-top: 3.5rem;
 	}
 
 	.hero {
 		display: grid;
-		gap: 2.5rem;
+		gap: 3rem;
 		align-items: center;
 	}
 
@@ -122,140 +156,260 @@ const modules = [
 		min-width: 0;
 	}
 
-	h1 {
-		font-size: clamp(2.6rem, 11vw, 4.25rem);
-		line-height: 1.05;
-		letter-spacing: -0.025em;
+	.pitch {
+		display: flex;
+		flex-direction: column;
+		gap: 1.375rem;
+		align-items: flex-start;
 	}
 
-	.highlight {
-		padding-inline: 10px;
-		border-radius: 8px;
-		background: var(--r4s-sun);
-		color: var(--r4s-ink);
-		white-space: nowrap;
+	.pitch > * {
+		margin: 0;
+	}
+
+	.eyebrow {
+		font-size: 0.8125rem;
+	}
+
+	h1 {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		align-self: stretch;
+		font-size: clamp(1.75rem, 8vw, 2.875rem);
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+	}
+
+	/* The gutter of the look: a bar in the colour of the rail and a line with its tint. */
+	.rail {
+		padding: 6px 16px;
+		border-inline-start: 12px solid;
+	}
+
+	.rail.ok {
+		border-color: var(--r4s-ok);
+		background: var(--r4s-ok-tint);
+	}
+
+	.rail.err {
+		border-color: var(--r4s-err);
+		background: var(--r4s-err-tint);
 	}
 
 	.lede {
-		max-width: 34rem;
-		margin-top: 1.25rem;
-		color: var(--r4s-muted);
-		font-size: 1.25rem;
-		line-height: 1.6;
+		max-width: 32.5rem;
+		color: var(--r4s-text-2);
+		font-size: 1rem;
 	}
 
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.75rem;
-		margin-top: 1.75rem;
 	}
 
-	.install {
-		display: inline-block;
-		max-width: 100%;
-		margin-top: 1.5rem;
-		padding: 8px 14px;
-		border: 2px dashed var(--r4s-line-strong);
-		border-radius: 10px;
-		background: var(--r4s-surface-2);
+	.button {
+		padding: 0.6875rem 1.375rem;
+		border: 1px solid var(--r4s-text);
 		color: var(--r4s-text);
-		font-size: 0.9375rem;
-		overflow-wrap: anywhere;
-	}
-
-	.hero-code :global(pre) {
-		box-shadow: 5px 5px 0 var(--r4s-brand);
-	}
-
-	h2 {
-		margin-top: 0.75rem;
-		font-size: 2.1875rem;
-	}
-
-	.eyebrow {
-		font-size: 0.875rem;
-	}
-
-	ul {
-		margin-top: 1.9rem;
-		padding: 0;
-		list-style: none;
-	}
-
-	.pillars {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-		gap: 1.25rem;
-	}
-
-	.pillars .card {
-		padding: 1.4rem 1.25rem;
-	}
-
-	h3 {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 1.3125rem;
-	}
-
-	h3::before {
-		content: '';
-		width: 14px;
-		height: 14px;
-		border: 2px solid var(--r4s-ink);
-		border-radius: 50%;
-		background: var(--dot);
-	}
-
-	.pillars p {
-		margin-block: 0.75rem;
-		color: var(--r4s-muted);
-		font-size: 1rem;
-		line-height: 1.45;
-	}
-
-	section a:not(.button) {
-		color: var(--sl-color-text-accent);
-		font-size: 1.0625rem;
 		font-weight: 700;
 		text-decoration: none;
 	}
 
-	section a:not(.button):hover {
+	.button.primary {
+		border-color: var(--r4s-ok);
+		background: var(--r4s-ok);
+		color: var(--r4s-on-ok);
+	}
+
+	.button:hover {
 		text-decoration: underline;
 	}
 
-	.modules.card {
-		margin-bottom: 1.25rem;
+	.install {
+		max-width: 100%;
+		padding: 8px 12px;
+		border: 1px solid var(--r4s-line);
+		color: var(--r4s-text-2);
+		font-size: 0.8125rem;
+		overflow-wrap: anywhere;
 	}
 
-	.modules li {
+	.install span {
+		color: var(--r4s-muted);
+	}
+
+	.example {
+		margin: 0;
+		border: 1px solid var(--r4s-line);
+		background: var(--r4s-surface);
+		color: var(--r4s-text);
+	}
+
+	.example figcaption {
+		display: flex;
+		justify-content: space-between;
+		padding: 8px 16px;
+		border-bottom: 1px solid var(--r4s-line);
+		color: var(--r4s-muted);
+		font-size: 0.75rem;
+	}
+
+	.example pre {
+		margin: 0;
+		padding-block: 14px;
+		overflow-x: auto;
+		font-size: 0.875rem;
+		line-height: 2;
+	}
+
+	.example code {
 		display: grid;
-		gap: 0.25rem 1.5rem;
-		padding: 0.9rem 1.25rem;
+		min-width: max-content;
 	}
 
-	.modules li + li {
-		border-top: 2px solid var(--sl-color-hairline);
+	.example .line {
+		display: flex;
+		padding-inline-end: 16px;
 	}
 
-	.modules code {
+	.example .mark {
+		flex: 0 0 56px;
+		color: var(--r4s-muted);
+		text-align: center;
+		user-select: none;
+	}
+
+	.example .line.ok {
+		background: var(--r4s-ok-tint);
+	}
+
+	.example .line.err {
+		background: var(--r4s-err-tint);
+	}
+
+	.example b.ok,
+	.example .line.ok .mark {
+		color: var(--r4s-ok);
+	}
+
+	.example b.err,
+	.example .line.err .mark {
+		color: var(--r4s-err-text);
+	}
+
+	.example i {
+		color: var(--r4s-muted);
+		font-style: normal;
+	}
+
+	.example b {
+		font-weight: 400;
+	}
+
+	.panel {
+		border: 1px solid var(--r4s-line);
+		background: var(--r4s-surface);
+	}
+
+	/* On a narrow screen the diagram scrolls in its panel, and the page does not. */
+	.rails {
+		padding: 8px 12px;
+		overflow-x: auto;
+	}
+
+	.rails svg {
+		display: block;
+		width: 100%;
+		min-width: 900px;
+		fill: var(--r4s-text);
+		font-family: var(--sl-font-mono);
+		font-size: 15px;
+	}
+
+	.track {
+		fill: none;
+		stroke-width: 4;
+	}
+
+	.station {
+		fill: var(--r4s-surface);
+		stroke-width: 3;
+	}
+
+	.track.ok,
+	.station.ok {
+		stroke: var(--r4s-ok);
+	}
+
+	.track.err,
+	.station.err {
+		stroke: var(--r4s-err);
+	}
+
+	text.ok {
+		fill: var(--r4s-ok);
+	}
+
+	text.err {
+		fill: var(--r4s-err-text);
+	}
+
+	h2 {
+		margin-top: 0.5rem;
+		font-size: 1.625rem;
+	}
+
+	ul {
+		margin-top: 1rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	.rows li + li {
+		border-top: 1px solid var(--r4s-line);
+	}
+
+	.rows li > * {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem 1.5rem;
+		padding: 1rem 1.25rem;
+		color: var(--r4s-text);
+		text-decoration: none;
+	}
+
+	.rows a:hover {
+		background: var(--r4s-ok-tint);
+	}
+
+	.rows .name {
+		flex: 0 0 11.5rem;
+		color: var(--r4s-ok);
 		font-weight: 700;
 	}
 
-	.modules span {
-		color: var(--r4s-muted);
+	.rows .text {
+		flex: 1 1 18rem;
+		color: var(--r4s-text-2);
+	}
+
+	.more {
+		display: inline-block;
+		margin-top: 1rem;
+		color: var(--r4s-ok);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.more:hover {
+		text-decoration: underline;
 	}
 
 	@media (min-width: 50rem) {
 		.hero {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
-		}
-
-		.modules li {
-			grid-template-columns: 13rem 1fr;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
 		}
 	}
 </style>
