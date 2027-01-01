@@ -41,7 +41,14 @@ test('each token has its dark value and its light value', () => {
 });
 
 /** The files that have the new look. */
-const rebuilt = ['src/styles/custom.css'];
+const rebuilt = [
+	'src/styles/custom.css',
+	'src/components/SiteTitle.astro',
+	'src/components/Header.astro',
+	'src/components/ThemeSelect.astro',
+	'src/components/PageTitle.astro',
+	'public/favicon.svg',
+];
 
 /** The parts of the old look in this text: its fonts, its colours, its round and lifted shapes. */
 function oldLook(text) {
@@ -53,4 +60,19 @@ function oldLook(text) {
 
 test('a rebuilt file has no part of the old look', () => {
 	for (const path of rebuilt) assert.deepEqual(oldLook(read(path)), [], path);
+});
+
+/** The red `r` on a grid of pixels. */
+const logo = 'M12 18h6v24h-6zM18 24h6v6h-6zM24 18h12v6H24z';
+
+test('the site title and the favicon draw the same logo', () => {
+	for (const path of ['src/components/SiteTitle.astro', 'public/favicon.svg']) {
+		assert.ok(read(path).includes(`d="${logo}"`), path);
+	}
+});
+
+// A browser tab can be light or dark, and the favicon cannot read the theme of the site.
+test('the favicon has fixed colours for a light tab and a dark tab', () => {
+	const icon = read('public/favicon.svg');
+	assert.ok(icon.includes('fill="#1faa59"') && icon.includes('fill="#e03a3a"'));
 });
