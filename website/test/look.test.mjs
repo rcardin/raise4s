@@ -144,7 +144,11 @@ test('the parts that Starlight rounds are square', () => {
 	assert.ok(block(css, '\n:root,').includes('--sl-search-corners: 0px;'));
 });
 
-// A drawing that is made smaller to fit a phone has labels that nobody can read.
-test('the rails diagram keeps its size and scrolls on a narrow screen', () => {
-	assert.match(read('src/components/Landing.astro'), /\.rails svg \{[^}]*min-width: 1160px;/);
+// The drawing fits a wide screen with no scroll bar. On a phone it scrolls, and it stays large
+// enough to read: 900 of 1160 units, with labels of 15 units, gives labels of 11 px or more.
+test('the rails diagram fits a wide screen and stays readable on a narrow screen', () => {
+	const svg = read('src/components/Landing.astro').match(/\.rails svg \{[^}]*\}/)[0];
+	assert.match(svg, /width: 100%;/);
+	assert.match(svg, /min-width: 900px;/);
+	assert.match(svg, /font-size: 15px;/);
 });
