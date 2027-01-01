@@ -45,6 +45,10 @@
 	--sl-color-hairline: var(--r4s-line);
 	--sl-color-hairline-shade: var(--r4s-line);
 
+	--sl-shadow-sm: none;
+	--sl-shadow-md: none;
+	--sl-shadow-lg: none;
+
 	--sl-nav-height: 4.125rem;
 	--sl-sidebar-width: 18.125rem;
 	--sl-sidebar-pad-x: 1.25rem;

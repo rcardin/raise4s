@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const website = join(import.meta.dirname, '..');
@@ -40,20 +40,15 @@ test('each token has its dark value and its light value', () => {
 	}
 });
 
-/** The files that have the new look. */
-const rebuilt = [
-	'src/styles/custom.css',
-	'src/components/SiteTitle.astro',
-	'src/components/Header.astro',
-	'src/components/ThemeSelect.astro',
-	'src/components/PageTitle.astro',
-	'public/favicon.svg',
-	'src/styles/code-theme.mjs',
-	'astro.config.mjs',
-	'src/components/Landing.astro',
-	'public/api-theme.css',
-	'scripts/copy-api.mjs',
-];
+/** The files of the site that a person wrote: not the copied fonts, not the copied Scaladoc. */
+function sources() {
+	const written = /\.(css|astro|mjs|svg|mdx|md)$/;
+	return ['src', 'public'].flatMap((root) =>
+		readdirSync(join(website, root), { recursive: true })
+			.map((name) => join(root, name))
+			.filter((path) => written.test(path) && !/^public\/(fonts|api)\//.test(path)),
+	);
+}
 
 /** The parts of the old look in this text: its fonts, its colours, its round and lifted shapes. */
 function oldLook(text) {
@@ -63,8 +58,10 @@ function oldLook(text) {
 	return [...found, ...radii.filter(([, value]) => value.trim() !== '0').map(([all]) => all)];
 }
 
-test('a rebuilt file has no part of the old look', () => {
-	for (const path of rebuilt) assert.deepEqual(oldLook(read(path)), [], path);
+test('no file has a part of the old look', () => {
+	const paths = sources();
+	assert.ok(paths.includes('src/styles/custom.css'));
+	for (const path of paths) assert.deepEqual(oldLook(read(path)), [], path);
 });
 
 /** The red `r` on a grid of pixels. */
@@ -121,4 +118,10 @@ test('the Scaladoc stylesheet has the light values and the dark values', () => {
 	assert.ok(dark.includes('--background-default: #0e1210;'));
 	assert.ok(dark.includes('--text-primary: #e4ebe5;'));
 	assert.equal(css.match(/@font-face/g).length, 1);
+});
+
+// Starlight lifts the pagination links and the dialogs with a shadow. The look is flat.
+test('the shadows of Starlight are off', () => {
+	const dark = block(read('src/styles/custom.css'), '\n:root,');
+	for (const size of ['sm', 'md', 'lg']) assert.ok(dark.includes(`--sl-shadow-${size}: none;`), size);
 });
