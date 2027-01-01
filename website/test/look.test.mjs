@@ -79,19 +79,47 @@ test('the favicon has fixed colours for a light tab and a dark tab', () => {
 	assert.ok(icon.includes('fill="#1faa59"') && icon.includes('fill="#e03a3a"'));
 });
 
-// Green is the value and red is the error, in the code too. The names of the library that raise are red.
-test('the code theme has the colours of the two rails', async () => {
-	const { codeTheme } = await import('../src/styles/code-theme.mjs');
-	const of = (scope) => codeTheme.tokenColors.findLast((t) => t.scope.includes(scope))?.settings.foreground;
-	assert.equal(codeTheme.colors['editor.background'], '#151b17');
-	assert.equal(codeTheme.colors['editor.foreground'], '#e4ebe5');
-	assert.equal(of('comment'), '#8a988e');
-	assert.equal(of('keyword'), '#a7b5ab');
-	assert.equal(of('string'), '#4ade80');
-	assert.equal(of('constant.numeric'), '#4ade80');
-	assert.equal(of('entity.name.type'), '#e4ebe5');
-	assert.equal(of('keyword.other.infix.raise4s'), '#ff7b76');
-	assert.equal(of('variable.other.object.raise4s'), '#ff7b76');
+// Green is the value and red is the error, in the code too. The names of the library that raise
+// are red. A code block has the colours of the theme of the page.
+test('the code has the colours of the two rails in the dark theme and in the light theme', async () => {
+	const { codeThemes } = await import('../src/styles/code-theme.mjs');
+	const expected = [
+		['dark', '#151b17', '#e4ebe5', '#8a988e', '#a7b5ab', '#4ade80', '#ff7b76'],
+		['light', '#ffffff', '#121714', '#6b776f', '#55625a', '#0a7a45', '#c4161c'],
+	];
+	assert.deepEqual(
+		codeThemes.map((theme) => theme.type),
+		['dark', 'light'],
+	);
+	for (const [index, [type, bg, fg, comment, keyword, ok, err]] of expected.entries()) {
+		const theme = codeThemes[index];
+		const of = (scope) => theme.tokenColors.findLast((t) => t.scope.includes(scope))?.settings.foreground;
+		assert.equal(theme.colors['editor.background'], bg, type);
+		assert.equal(theme.colors['editor.foreground'], fg, type);
+		assert.equal(of('comment'), comment, type);
+		assert.equal(of('keyword'), keyword, type);
+		assert.equal(of('string'), ok, type);
+		assert.equal(of('constant.numeric'), ok, type);
+		assert.equal(of('entity.name.type'), fg, type);
+		assert.equal(of('keyword.other.infix.raise4s'), err, type);
+		assert.equal(of('variable.other.object.raise4s'), err, type);
+	}
+});
+
+// The example is markup, so it must take its colours from the tokens to follow the theme.
+test('the example of the landing page has no colour of its own', () => {
+	const page = read('src/components/Landing.astro');
+	assert.deepEqual(page.match(/#[0-9a-f]{6}\b/gi) ?? [], []);
+});
+
+test('the code of the Scaladoc pages is light in the light theme', () => {
+	const css = read('public/api-theme.css');
+	const light = block(css, '\n:root {');
+	const dark = block(css, '\n:root.theme-dark {');
+	assert.ok(light.includes('--code-syntax-highlighting-code-fg: #121714;'));
+	assert.ok(light.includes('--r4s-code-bg: #ffffff;'));
+	assert.ok(dark.includes('--code-syntax-highlighting-code-fg: #e4ebe5;'));
+	assert.ok(dark.includes('--r4s-code-bg: #151b17;'));
 });
 
 test('the landing page has the rails diagram with a description', () => {

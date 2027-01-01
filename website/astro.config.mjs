@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 import starlightLinksValidator from 'starlight-links-validator';
 import { remarkVersion } from './scripts/remark-version.mjs';
 import { currentVersion } from './scripts/version.mjs';
-import { codeTheme, raiseSyntax } from './src/styles/code-theme.mjs';
+import { codeThemes, raiseSyntax } from './src/styles/code-theme.mjs';
 
 const version = currentVersion();
 
@@ -30,14 +30,14 @@ export default defineConfig({
 				ThemeSelect: './src/components/ThemeSelect.astro',
 			},
 			expressiveCode: {
-				// One theme, because the code blocks are dark in the light theme too.
-				themes: [codeTheme],
+				// Starlight uses the dark one or the light one with the theme of the page.
+				themes: codeThemes,
 				shiki: { langs: [raiseSyntax], langAlias: { sbt: 'scala' } },
 				// The colours of the design have a good contrast. Do not let the plugin change them.
 				minSyntaxHighlightingColorContrast: 0,
 				defaultProps: { frame: 'none' },
 				styleOverrides: {
-					borderColor: 'var(--r4s-code-line)',
+					borderColor: 'var(--r4s-line)',
 					borderRadius: '0',
 					borderWidth: '1px',
 					codeFontFamily: 'var(--sl-font-mono)',

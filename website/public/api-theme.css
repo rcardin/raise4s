@@ -47,6 +47,22 @@
 	--code-method-highlighting-type: #121714;
 	--code-method-highlighting-type-link: #0a7a45;
 	--code-method-highlighting-link-sig-fig: #121714;
+	/* The code examples have the colours of the code blocks of the site. */
+	--r4s-code-bg: #ffffff;
+	--code-syntax-highlighting-code-fg: #121714;
+	--code-syntax-highlighting-comment: #6b776f;
+	--code-syntax-highlighting-quote: #6b776f;
+	--code-syntax-highlighting-line-number: #6b776f;
+	--code-syntax-highlighting-title: #121714;
+	--code-syntax-highlighting-keyword: #55625a;
+	--code-syntax-highlighting-literal: #0a7a45;
+	--code-syntax-highlighting-type: #121714;
+	--code-syntax-highlighting-subst: #121714;
+	--code-syntax-highlighting-meta: #55625a;
+	--code-syntax-highlighting-string: #0a7a45;
+	--code-syntax-highlighting-variable: #121714;
+	--code-syntax-highlighting-scrollbar: #cfd8d1;
+	--code-syntax-highlighting-scrollbar-hover: #6b776f;
 }
 
 :root.theme-dark {
@@ -81,11 +97,8 @@
 	--code-method-highlighting-type: #e4ebe5;
 	--code-method-highlighting-type-link: #4ade80;
 	--code-method-highlighting-link-sig-fig: #e4ebe5;
-}
-
-/* The code examples are dark in the two themes, as on the pages of the site. */
-:root,
-:root.theme-dark {
+	/* The code examples have the colours of the code blocks of the site. */
+	--r4s-code-bg: #151b17;
 	--code-syntax-highlighting-code-fg: #e4ebe5;
 	--code-syntax-highlighting-comment: #8a988e;
 	--code-syntax-highlighting-quote: #8a988e;
@@ -161,8 +174,9 @@ code,
 
 .snippet {
 	border-radius: 0;
-	background: #151b17;
-	color: #e4ebe5;
+	border: 1px solid var(--r4s-line);
+	background: var(--r4s-code-bg);
+	color: var(--code-syntax-highlighting-code-fg);
 }
 
 .main-signature {

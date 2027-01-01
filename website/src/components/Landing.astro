@@ -240,24 +240,19 @@ const modules = [
 		color: var(--r4s-muted);
 	}
 
-	/* The example is dark in the two themes, as the code blocks are. */
 	.example {
-		--line: #2c3830;
-		--quiet: #a7b5ab;
-		--ok: #4ade80;
-		--err: #ff7b76;
 		margin: 0;
-		border: 1px solid var(--r4s-code-line);
-		background: #151b17;
-		color: #e4ebe5;
+		border: 1px solid var(--r4s-line);
+		background: var(--r4s-surface);
+		color: var(--r4s-text);
 	}
 
 	.example figcaption {
 		display: flex;
 		justify-content: space-between;
 		padding: 8px 16px;
-		border-bottom: 1px solid var(--line);
-		color: var(--quiet);
+		border-bottom: 1px solid var(--r4s-line);
+		color: var(--r4s-muted);
 		font-size: 0.75rem;
 	}
 
@@ -281,31 +276,31 @@ const modules = [
 
 	.example .mark {
 		flex: 0 0 56px;
-		color: var(--quiet);
+		color: var(--r4s-muted);
 		text-align: center;
 		user-select: none;
 	}
 
 	.example .line.ok {
-		background: #12261a;
+		background: var(--r4s-ok-tint);
 	}
 
 	.example .line.err {
-		background: #2c1514;
+		background: var(--r4s-err-tint);
 	}
 
 	.example b.ok,
 	.example .line.ok .mark {
-		color: var(--ok);
+		color: var(--r4s-ok);
 	}
 
 	.example b.err,
 	.example .line.err .mark {
-		color: var(--err);
+		color: var(--r4s-err-text);
 	}
 
 	.example i {
-		color: var(--quiet);
+		color: var(--r4s-muted);
 		font-style: normal;
 	}
 

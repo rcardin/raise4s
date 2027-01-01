@@ -1,19 +1,25 @@
 const color = (foreground, ...scope) => ({ scope, settings: { foreground } });
 
-/** The colours of the code blocks, the same in the light theme and in the dark theme. */
-export const codeTheme = {
-	name: 'raise4s',
-	type: 'dark',
-	colors: { 'editor.background': '#151b17', 'editor.foreground': '#e4ebe5' },
+/** A theme for the code blocks. The text of a type has the colour of the plain text. */
+const theme = (type, { bg, fg, comment, keyword, ok, err }) => ({
+	name: `raise4s-${type}`,
+	type,
+	colors: { 'editor.background': bg, 'editor.foreground': fg },
 	tokenColors: [
-		color('#8a988e', 'comment', 'punctuation.definition.comment'),
-		color('#4ade80', 'string', 'constant.numeric', 'constant.language'),
-		color('#a7b5ab', 'keyword', 'storage'),
-		color('#e4ebe5', 'keyword.operator', 'entity.name.class', 'entity.name.type'),
+		color(comment, 'comment', 'punctuation.definition.comment'),
+		color(ok, 'string', 'constant.numeric', 'constant.language'),
+		color(keyword, 'keyword', 'storage'),
+		color(fg, 'keyword.operator', 'entity.name.class', 'entity.name.type'),
 		// The names of the library that can raise.
-		color('#ff7b76', 'keyword.other.infix.raise4s', 'variable.other.object.raise4s'),
+		color(err, 'keyword.other.infix.raise4s', 'variable.other.object.raise4s'),
 	],
-};
+});
+
+/** The colours of the code blocks: the dark theme, then the light theme. */
+export const codeThemes = [
+	theme('dark', { bg: '#151b17', fg: '#e4ebe5', comment: '#8a988e', keyword: '#a7b5ab', ok: '#4ade80', err: '#ff7b76' }),
+	theme('light', { bg: '#ffffff', fg: '#121714', comment: '#6b776f', keyword: '#55625a', ok: '#0a7a45', err: '#c4161c' }),
+];
 
 /**
  * Additions to the Scala grammar for the names of this library. `raises` and `mapTo` are infix
