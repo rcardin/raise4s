@@ -37,9 +37,9 @@ export default defineConfig({
 				minSyntaxHighlightingColorContrast: 0,
 				defaultProps: { frame: 'none' },
 				styleOverrides: {
-					borderColor: '#1d1b3a',
-					borderRadius: '18px',
-					borderWidth: '2px',
+					borderColor: 'var(--r4s-code-line)',
+					borderRadius: '0',
+					borderWidth: '1px',
 					codeFontFamily: 'var(--sl-font-mono)',
 					codeFontSize: '0.9375rem',
 					codeLineHeight: '1.7',

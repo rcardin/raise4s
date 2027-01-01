@@ -18,6 +18,8 @@
 	--r4s-ok-tint: #12261a;
 	--r4s-err-tint: #2c1514;
 	--r4s-on-ok: #0e1210;
+	/* The code blocks are dark in the two themes, so their border changes with the page. */
+	--r4s-code-line: var(--r4s-line);
 
 	--sl-font: 'JetBrains Mono Variable', ui-monospace, monospace;
 	--sl-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -66,6 +68,7 @@
 	--r4s-ok-tint: #dff3e6;
 	--r4s-err-tint: #fbe3e1;
 	--r4s-on-ok: #ffffff;
+	--r4s-code-line: var(--r4s-text);
 }
 
 /* The width of the landing page. The other pages have a sidebar. */

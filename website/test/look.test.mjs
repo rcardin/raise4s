@@ -48,6 +48,8 @@ const rebuilt = [
 	'src/components/ThemeSelect.astro',
 	'src/components/PageTitle.astro',
 	'public/favicon.svg',
+	'src/styles/code-theme.mjs',
+	'astro.config.mjs',
 ];
 
 /** The parts of the old look in this text: its fonts, its colours, its round and lifted shapes. */
@@ -75,4 +77,19 @@ test('the site title and the favicon draw the same logo', () => {
 test('the favicon has fixed colours for a light tab and a dark tab', () => {
 	const icon = read('public/favicon.svg');
 	assert.ok(icon.includes('fill="#1faa59"') && icon.includes('fill="#e03a3a"'));
+});
+
+// Green is the value and red is the error, in the code too. The names of the library that raise are red.
+test('the code theme has the colours of the two rails', async () => {
+	const { codeTheme } = await import('../src/styles/code-theme.mjs');
+	const of = (scope) => codeTheme.tokenColors.findLast((t) => t.scope.includes(scope))?.settings.foreground;
+	assert.equal(codeTheme.colors['editor.background'], '#151b17');
+	assert.equal(codeTheme.colors['editor.foreground'], '#e4ebe5');
+	assert.equal(of('comment'), '#8a988e');
+	assert.equal(of('keyword'), '#a7b5ab');
+	assert.equal(of('string'), '#4ade80');
+	assert.equal(of('constant.numeric'), '#4ade80');
+	assert.equal(of('entity.name.type'), '#e4ebe5');
+	assert.equal(of('keyword.other.infix.raise4s'), '#ff7b76');
+	assert.equal(of('variable.other.object.raise4s'), '#ff7b76');
 });

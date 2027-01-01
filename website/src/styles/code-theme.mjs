@@ -4,14 +4,14 @@ const color = (foreground, ...scope) => ({ scope, settings: { foreground } });
 export const codeTheme = {
 	name: 'raise4s',
 	type: 'dark',
-	colors: { 'editor.background': '#1e1b4b', 'editor.foreground': '#e9e6ff' },
+	colors: { 'editor.background': '#151b17', 'editor.foreground': '#e4ebe5' },
 	tokenColors: [
-		color('#8f8bc0', 'comment', 'punctuation.definition.comment'),
-		color('#ffd84d', 'string'),
-		color('#7ce7c4', 'constant.numeric', 'constant.language'),
-		color('#ff8fab', 'keyword', 'storage'),
-		color('#e9e6ff', 'keyword.operator'),
-		color('#9dd0ff', 'entity.name.class', 'entity.name.type'),
+		color('#8a988e', 'comment', 'punctuation.definition.comment'),
+		color('#4ade80', 'string', 'constant.numeric', 'constant.language'),
+		color('#a7b5ab', 'keyword', 'storage'),
+		color('#e4ebe5', 'keyword.operator', 'entity.name.class', 'entity.name.type'),
+		// The names of the library that can raise.
+		color('#ff7b76', 'keyword.other.infix.raise4s', 'variable.other.object.raise4s'),
 	],
 };
 
