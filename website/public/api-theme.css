@@ -1,25 +1,11 @@
 /*
- * The fonts and the colours of the site on the Scaladoc pages. scripts/copy-api.mjs links this file
+ * The font and the colours of the site on the Scaladoc pages. scripts/copy-api.mjs links this file
  * from each page, after the stylesheets of Scaladoc. Scaladoc keeps its own header, navigation,
  * search and theme button.
  *
  * The first part sets the variables that Scaladoc reads. The second part is for the rules of
  * Scaladoc that name a font or a colour directly, so it repeats their selectors.
  */
-
-@font-face {
-	font-family: 'Fredoka';
-	font-display: swap;
-	font-weight: 300 700;
-	src: url('fonts/fredoka.woff2') format('woff2');
-}
-
-@font-face {
-	font-family: 'Nunito';
-	font-display: swap;
-	font-weight: 200 1000;
-	src: url('fonts/nunito.woff2') format('woff2');
-}
 
 @font-face {
 	font-family: 'JetBrains Mono';
@@ -29,93 +15,91 @@
 }
 
 :root {
-	--r4s-font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
-	--r4s-font: 'Nunito', system-ui, sans-serif;
-	--r4s-font-mono: 'JetBrains Mono', ui-monospace, monospace;
-	--r4s-link: #c0392b;
-	--r4s-line-strong: #1d1b3a;
-	--r4s-current: #ffe3e3;
+	--r4s-font: 'JetBrains Mono', ui-monospace, monospace;
+	--r4s-link: #0a7a45;
+	--r4s-line: #cfd8d1;
+	--r4s-current: #dff3e6;
 
-	--background-default: #fffbf2;
+	--background-default: #f5f7f4;
 	--background-subtle: #ffffff;
-	--background-neutral: #fff3cf;
-	--background-header: #fffbf2;
-	--background-main: #fffbf2;
-	--text-primary: #1d1b3a;
-	--text-secondary: #5f5c7d;
-	--border-default: #ece7f8;
-	--icon-default: #5f5c7d;
-	--icon-hover: #1d1b3a;
-	--focus-default: #c0392b;
-	--action-primary-content-default: #5f5c7d;
-	--action-primary-content-hover: #1d1b3a;
-	--action-primary-content-active: #1d1b3a;
-	--action-primary-content-selected: #1d1b3a;
+	--background-neutral: #dff3e6;
+	--background-header: #f5f7f4;
+	--background-main: #f5f7f4;
+	--text-primary: #121714;
+	--text-secondary: #55625a;
+	--border-default: #cfd8d1;
+	--icon-default: #55625a;
+	--icon-hover: #121714;
+	--focus-default: #0a7a45;
+	--action-primary-content-default: #55625a;
+	--action-primary-content-hover: #121714;
+	--action-primary-content-active: #121714;
+	--action-primary-content-selected: #121714;
 	--action-primary-background-default-solid: #ffffff;
-	--action-primary-background-hover: #ffecec;
-	--action-primary-background-active: #ffe3e3;
-	--action-primary-background-selected: #ffe3e3;
-	--action-primary-border-default: #ece7f8;
-	--code-props-content: #c0392b;
-	--code-props-background: #ffecec;
-	--code-props-border: #ffecec;
-	--code-method-highlighting-keyword: #c0392b;
-	--code-method-highlighting-type: #1d1b3a;
-	--code-method-highlighting-type-link: #c0392b;
-	--code-method-highlighting-link-sig-fig: #1d1b3a;
+	--action-primary-background-hover: #dff3e6;
+	--action-primary-background-active: #dff3e6;
+	--action-primary-background-selected: #dff3e6;
+	--action-primary-border-default: #cfd8d1;
+	--code-props-content: #c4161c;
+	--code-props-background: #fbe3e1;
+	--code-props-border: #fbe3e1;
+	--code-method-highlighting-keyword: #55625a;
+	--code-method-highlighting-type: #121714;
+	--code-method-highlighting-type-link: #0a7a45;
+	--code-method-highlighting-link-sig-fig: #121714;
 }
 
 :root.theme-dark {
-	--r4s-link: #ffb3b3;
-	--r4s-line-strong: #3e3980;
-	--r4s-current: #3a2740;
+	--r4s-link: #4ade80;
+	--r4s-line: #2c3830;
+	--r4s-current: #12261a;
 
-	--background-default: #14122b;
-	--background-subtle: #1e1b4b;
-	--background-neutral: #2a2660;
-	--background-header: #14122b;
-	--background-main: #14122b;
-	--text-primary: #f2f0ff;
-	--text-secondary: #b3aed6;
-	--border-default: #2e2a62;
-	--icon-default: #b3aed6;
-	--icon-hover: #f2f0ff;
-	--focus-default: #ffb3b3;
-	--action-primary-content-default: #b3aed6;
-	--action-primary-content-hover: #f2f0ff;
-	--action-primary-content-active: #f2f0ff;
-	--action-primary-content-selected: #f2f0ff;
-	--action-primary-background-default-solid: #1e1b4b;
-	--action-primary-background-hover: #2a2660;
-	--action-primary-background-active: #3a2740;
-	--action-primary-background-selected: #3a2740;
-	--action-primary-border-default: #2e2a62;
-	--code-props-content: #ffb3b3;
-	--code-props-background: #2a2660;
-	--code-props-border: #2a2660;
-	--code-method-highlighting-keyword: #ff8fab;
-	--code-method-highlighting-type: #f2f0ff;
-	--code-method-highlighting-type-link: #ffb3b3;
-	--code-method-highlighting-link-sig-fig: #f2f0ff;
+	--background-default: #0e1210;
+	--background-subtle: #151b17;
+	--background-neutral: #12261a;
+	--background-header: #0e1210;
+	--background-main: #0e1210;
+	--text-primary: #e4ebe5;
+	--text-secondary: #a7b5ab;
+	--border-default: #2c3830;
+	--icon-default: #a7b5ab;
+	--icon-hover: #e4ebe5;
+	--focus-default: #4ade80;
+	--action-primary-content-default: #a7b5ab;
+	--action-primary-content-hover: #e4ebe5;
+	--action-primary-content-active: #e4ebe5;
+	--action-primary-content-selected: #e4ebe5;
+	--action-primary-background-default-solid: #151b17;
+	--action-primary-background-hover: #12261a;
+	--action-primary-background-active: #12261a;
+	--action-primary-background-selected: #12261a;
+	--action-primary-border-default: #2c3830;
+	--code-props-content: #ff7b76;
+	--code-props-background: #2c1514;
+	--code-props-border: #2c1514;
+	--code-method-highlighting-keyword: #a7b5ab;
+	--code-method-highlighting-type: #e4ebe5;
+	--code-method-highlighting-type-link: #4ade80;
+	--code-method-highlighting-link-sig-fig: #e4ebe5;
 }
 
 /* The code examples are dark in the two themes, as on the pages of the site. */
 :root,
 :root.theme-dark {
-	--code-syntax-highlighting-code-fg: #e9e6ff;
-	--code-syntax-highlighting-comment: #8f8bc0;
-	--code-syntax-highlighting-quote: #8f8bc0;
-	--code-syntax-highlighting-line-number: #8f8bc0;
-	--code-syntax-highlighting-title: #e9e6ff;
-	--code-syntax-highlighting-keyword: #ff8fab;
-	--code-syntax-highlighting-literal: #7ce7c4;
-	--code-syntax-highlighting-type: #9dd0ff;
-	--code-syntax-highlighting-subst: #e9e6ff;
-	--code-syntax-highlighting-meta: #ff8fab;
-	--code-syntax-highlighting-string: #ffd84d;
-	--code-syntax-highlighting-variable: #e9e6ff;
-	--code-syntax-highlighting-scrollbar: #3e3980;
-	--code-syntax-highlighting-scrollbar-hover: #8f8bc0;
+	--code-syntax-highlighting-code-fg: #e4ebe5;
+	--code-syntax-highlighting-comment: #8a988e;
+	--code-syntax-highlighting-quote: #8a988e;
+	--code-syntax-highlighting-line-number: #8a988e;
+	--code-syntax-highlighting-title: #e4ebe5;
+	--code-syntax-highlighting-keyword: #a7b5ab;
+	--code-syntax-highlighting-literal: #4ade80;
+	--code-syntax-highlighting-type: #e4ebe5;
+	--code-syntax-highlighting-subst: #e4ebe5;
+	--code-syntax-highlighting-meta: #a7b5ab;
+	--code-syntax-highlighting-string: #4ade80;
+	--code-syntax-highlighting-variable: #e4ebe5;
+	--code-syntax-highlighting-scrollbar: #2c3830;
+	--code-syntax-highlighting-scrollbar-hover: #8a988e;
 }
 
 /* ---------- fonts ---------- */
@@ -142,8 +126,8 @@ h3,
 h4,
 h5,
 h6 {
-	font-family: var(--r4s-font-display);
-	font-weight: 600;
+	font-family: var(--r4s-font);
+	font-weight: 800;
 }
 
 pre,
@@ -156,7 +140,7 @@ code,
 .mono-small-inline,
 .snippet pre code,
 #content :not(pre) > code {
-	font-family: var(--r4s-font-mono);
+	font-family: var(--r4s-font);
 }
 
 #content :is(h1, h2, h3, h4, h5, h6) code,
@@ -167,7 +151,7 @@ code,
 /* ---------- colours ---------- */
 
 #header {
-	border-bottom: 2px solid var(--r4s-line-strong);
+	border-bottom: 1px solid var(--r4s-line);
 }
 
 #content .doc a:not(.anchor, :is(h1, h2, h3, h4, h5, h6) a),
@@ -176,14 +160,14 @@ code,
 }
 
 .snippet {
-	border-radius: 18px;
-	background: #1e1b4b;
-	color: #e9e6ff;
+	border-radius: 0;
+	background: #151b17;
+	color: #e4ebe5;
 }
 
 .main-signature {
-	border: 2px solid var(--r4s-line-strong);
-	border-radius: 18px;
+	border: 1px solid var(--r4s-line);
+	border-radius: 0;
 }
 
 #leftColumn .switcher-container .switcher.selected {

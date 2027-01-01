@@ -36,8 +36,8 @@ function site(changes = {}) {
 		'reference/modules/index.html': page(''),
 		'api/index.html': apiPage,
 		'api/in/rcard/raise4s.html': apiPage,
-		'api-theme.css': '@font-face { src: url("fonts/nunito.woff2") }',
-		'fonts/nunito.woff2': '',
+		'api-theme.css': '@font-face { src: url("fonts/jetbrains-mono.woff2") }',
+		'fonts/jetbrains-mono.woff2': '',
 		...changes,
 	};
 	for (const [name, content] of Object.entries(files)) {
@@ -146,8 +146,8 @@ test('the Scaladoc pages and their stylesheet must be there', () => {
 });
 
 test('the fonts of the Scaladoc stylesheet must be there', () => {
-	assert.deepEqual(problems({ 'fonts/nunito.woff2': null }), [
-		'api-theme.css: broken link fonts/nunito.woff2',
+	assert.deepEqual(problems({ 'fonts/jetbrains-mono.woff2': null }), [
+		'api-theme.css: broken link fonts/jetbrains-mono.woff2',
 	]);
 });
 

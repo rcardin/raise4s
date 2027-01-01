@@ -51,6 +51,8 @@ const rebuilt = [
 	'src/styles/code-theme.mjs',
 	'astro.config.mjs',
 	'src/components/Landing.astro',
+	'public/api-theme.css',
+	'scripts/copy-api.mjs',
 ];
 
 /** The parts of the old look in this text: its fonts, its colours, its round and lifted shapes. */
@@ -107,4 +109,16 @@ test('the landing page has the rails diagram with a description', () => {
 // Green and red have a meaning. A colour for each pillar would be decoration.
 test('the pillars have no colour of their own', () => {
 	assert.doesNotMatch(read('src/components/Landing.astro'), /color: '#/);
+});
+
+// Scaladoc marks its dark theme with a class. Its pages cannot read the tokens of the site.
+test('the Scaladoc stylesheet has the light values and the dark values', () => {
+	const css = read('public/api-theme.css');
+	const dark = css.slice(css.indexOf(':root.theme-dark'));
+	const light = css.slice(0, css.indexOf(':root.theme-dark'));
+	assert.ok(light.includes('--background-default: #f5f7f4;'));
+	assert.ok(light.includes('--text-primary: #121714;'));
+	assert.ok(dark.includes('--background-default: #0e1210;'));
+	assert.ok(dark.includes('--text-primary: #e4ebe5;'));
+	assert.equal(css.match(/@font-face/g).length, 1);
 });
