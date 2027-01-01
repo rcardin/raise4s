@@ -1,0 +1,192 @@
+/*
+ * The fonts and the colours of the site on the Scaladoc pages. scripts/copy-api.mjs links this file
+ * from each page, after the stylesheets of Scaladoc. Scaladoc keeps its own header, navigation,
+ * search and theme button.
+ *
+ * The first part sets the variables that Scaladoc reads. The second part is for the rules of
+ * Scaladoc that name a font or a colour directly, so it repeats their selectors.
+ */
+
+@font-face {
+	font-family: 'Fredoka';
+	font-display: swap;
+	font-weight: 300 700;
+	src: url('fonts/fredoka.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Nunito';
+	font-display: swap;
+	font-weight: 200 1000;
+	src: url('fonts/nunito.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	font-display: swap;
+	font-weight: 100 800;
+	src: url('fonts/jetbrains-mono.woff2') format('woff2');
+}
+
+:root {
+	--r4s-font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+	--r4s-font: 'Nunito', system-ui, sans-serif;
+	--r4s-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+	--r4s-link: #c0392b;
+	--r4s-line-strong: #1d1b3a;
+	--r4s-current: #ffe3e3;
+
+	--background-default: #fffbf2;
+	--background-subtle: #ffffff;
+	--background-neutral: #fff3cf;
+	--background-header: #fffbf2;
+	--background-main: #fffbf2;
+	--text-primary: #1d1b3a;
+	--text-secondary: #5f5c7d;
+	--border-default: #ece7f8;
+	--icon-default: #5f5c7d;
+	--icon-hover: #1d1b3a;
+	--focus-default: #c0392b;
+	--action-primary-content-default: #5f5c7d;
+	--action-primary-content-hover: #1d1b3a;
+	--action-primary-content-active: #1d1b3a;
+	--action-primary-content-selected: #1d1b3a;
+	--action-primary-background-default-solid: #ffffff;
+	--action-primary-background-hover: #ffecec;
+	--action-primary-background-active: #ffe3e3;
+	--action-primary-background-selected: #ffe3e3;
+	--action-primary-border-default: #ece7f8;
+	--code-props-content: #c0392b;
+	--code-props-background: #ffecec;
+	--code-props-border: #ffecec;
+	--code-method-highlighting-keyword: #c0392b;
+	--code-method-highlighting-type: #1d1b3a;
+	--code-method-highlighting-type-link: #c0392b;
+	--code-method-highlighting-link-sig-fig: #1d1b3a;
+}
+
+:root.theme-dark {
+	--r4s-link: #ffb3b3;
+	--r4s-line-strong: #3e3980;
+	--r4s-current: #3a2740;
+
+	--background-default: #14122b;
+	--background-subtle: #1e1b4b;
+	--background-neutral: #2a2660;
+	--background-header: #14122b;
+	--background-main: #14122b;
+	--text-primary: #f2f0ff;
+	--text-secondary: #b3aed6;
+	--border-default: #2e2a62;
+	--icon-default: #b3aed6;
+	--icon-hover: #f2f0ff;
+	--focus-default: #ffb3b3;
+	--action-primary-content-default: #b3aed6;
+	--action-primary-content-hover: #f2f0ff;
+	--action-primary-content-active: #f2f0ff;
+	--action-primary-content-selected: #f2f0ff;
+	--action-primary-background-default-solid: #1e1b4b;
+	--action-primary-background-hover: #2a2660;
+	--action-primary-background-active: #3a2740;
+	--action-primary-background-selected: #3a2740;
+	--action-primary-border-default: #2e2a62;
+	--code-props-content: #ffb3b3;
+	--code-props-background: #2a2660;
+	--code-props-border: #2a2660;
+	--code-method-highlighting-keyword: #ff8fab;
+	--code-method-highlighting-type: #f2f0ff;
+	--code-method-highlighting-type-link: #ffb3b3;
+	--code-method-highlighting-link-sig-fig: #f2f0ff;
+}
+
+/* The code examples are dark in the two themes, as on the pages of the site. */
+:root,
+:root.theme-dark {
+	--code-syntax-highlighting-code-fg: #e9e6ff;
+	--code-syntax-highlighting-comment: #8f8bc0;
+	--code-syntax-highlighting-quote: #8f8bc0;
+	--code-syntax-highlighting-line-number: #8f8bc0;
+	--code-syntax-highlighting-title: #e9e6ff;
+	--code-syntax-highlighting-keyword: #ff8fab;
+	--code-syntax-highlighting-literal: #7ce7c4;
+	--code-syntax-highlighting-type: #9dd0ff;
+	--code-syntax-highlighting-subst: #e9e6ff;
+	--code-syntax-highlighting-meta: #ff8fab;
+	--code-syntax-highlighting-string: #ffd84d;
+	--code-syntax-highlighting-variable: #e9e6ff;
+	--code-syntax-highlighting-scrollbar: #3e3980;
+	--code-syntax-highlighting-scrollbar-hover: #8f8bc0;
+}
+
+/* ---------- fonts ---------- */
+
+body,
+input,
+button,
+.body-small,
+.body-medium,
+.body-large {
+	font-family: var(--r4s-font);
+}
+
+.h50,
+.h100,
+.h200,
+.h300,
+.h400,
+.h500,
+.h600,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--r4s-font-display);
+	font-weight: 600;
+}
+
+pre,
+code,
+.signature,
+.main-signature,
+.documentableName,
+.mono-medium,
+.mono-small-block,
+.mono-small-inline,
+.snippet pre code,
+#content :not(pre) > code {
+	font-family: var(--r4s-font-mono);
+}
+
+#content :is(h1, h2, h3, h4, h5, h6) code,
+#content a code {
+	font-family: inherit;
+}
+
+/* ---------- colours ---------- */
+
+#header {
+	border-bottom: 2px solid var(--r4s-line-strong);
+}
+
+#content .doc a:not(.anchor, :is(h1, h2, h3, h4, h5, h6) a),
+#content .documentableBrief a {
+	color: var(--r4s-link);
+}
+
+.snippet {
+	border-radius: 18px;
+	background: #1e1b4b;
+	color: #e9e6ff;
+}
+
+.main-signature {
+	border: 2px solid var(--r4s-line-strong);
+	border-radius: 18px;
+}
+
+#leftColumn .switcher-container .switcher.selected {
+	background: var(--r4s-current);
+	color: var(--text-primary);
+}

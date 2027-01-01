@@ -38,3 +38,42 @@ jobs:
       # Optional: This step uploads information to the GitHub dependency graph and unblocking Dependabot alerts for the repository
 #    - name: Upload dependency graph
 #      uses: scalacenter/sbt-dependency-submission@ab086b50c947c9774b70f39fc7f6e20ca2706c91
+
+  site:
+
+    runs-on: ubuntu-22.04
+
+    permissions:
+      contents: read
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        # The version of the site comes from the tags.
+        fetch-depth: 0
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: 'sbt'
+    - name: Generate the Scaladoc
+      run: sbt unidoc
+    - name: Set up Node 22
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: 'npm'
+        cache-dependency-path: website/package-lock.json
+    - name: Install the dependencies
+      working-directory: website
+      run: npm ci
+    - name: Run the unit tests
+      working-directory: website
+      run: npm test
+    - name: Build the site
+      working-directory: website
+      run: npm run build
+    - name: Check the site
+      working-directory: website
+      run: npm run check

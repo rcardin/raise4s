@@ -1,0 +1,31 @@
+{
+  "name": "raise4s-website",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "api": "node scripts/copy-api.mjs",
+    "build": "npm run api && astro build",
+    "build:pages": "astro build",
+    "preview": "astro preview",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "check": "node scripts/check-dist.mjs"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.38.1",
+    "@fontsource-variable/fredoka": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@fontsource-variable/nunito": "^6.0.2",
+    "astro": "^6.0.1",
+    "sharp": "^0.34.2",
+    "starlight-links-validator": "0.24.0"
+  },
+  "devDependencies": {
+    "parse5": "^8.0.0",
+    "yaml": "^2.8.3"
+  }
+}

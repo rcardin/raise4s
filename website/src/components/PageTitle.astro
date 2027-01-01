@@ -1,0 +1,29 @@
+---
+const { entry, sidebar } = Astro.locals.starlightRoute;
+const pillar = sidebar.find(
+	(group) => group.type === 'group' && group.entries.some((item) => item.type === 'link' && item.isCurrent)
+);
+---
+
+{/* The landing page writes its own title. */}
+{
+	entry.data.template !== 'splash' && (
+		<>
+			{pillar && (
+				<p class="eyebrow" data-pagefind-ignore>
+					{pillar.label}
+				</p>
+			)}
+			{/* Starlight links to this id from the skip link and from the table of contents. */}
+			<h1 id="_top">{entry.data.title}</h1>
+		</>
+	)
+}
+
+<style>
+	h1 {
+		margin-top: 0.4rem;
+		font-size: var(--sl-text-h1);
+		line-height: 1.2;
+	}
+</style>

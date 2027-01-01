@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Prints the latest stable release tag of the repository, with its `v`. The manual trigger of
+# release.yml builds the site from this tag.
+#
+# scripts/version.mjs uses the same rule for a stable tag. Keep the two the same.
+set -euo pipefail
+
+tags=$(git tag --list 'v*' --sort=-v:refname)
+stable=$(grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' <<< "$tags" || true)
+if [ -z "$stable" ]; then
+  echo "::error::no stable release tag (vX.Y.Z) in this repository" >&2
+  exit 1
+fi
+echo "${stable%%$'\n'*}"

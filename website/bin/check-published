@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Stops when a version of the library is not on Maven Central. A tag whose publication failed is
+# still the latest tag, and the site must not show a version that nobody can download.
+#
+# Usage: check-published <version>, without the `v`
+set -euo pipefail
+
+version=${1:-}
+if [ -z "$version" ]; then
+  echo "usage: check-published <version>" >&2
+  exit 1
+fi
+
+pom="https://repo1.maven.org/maven2/in/rcard/raise4s/core_3/$version/core_3-$version.pom"
+if ! curl -fsS -o /dev/null --max-time 20 "$pom"; then
+  echo "::error::raise4s $version is not on Maven Central: the site shows released versions only"
+  exit 1
+fi

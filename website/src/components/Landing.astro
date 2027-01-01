@@ -1,0 +1,261 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import { href } from '../href.mjs';
+
+const example = `def findUserById(id: String): User raises Error =
+  if (id == "42") User(id, "Alice")
+  else Raise.raise(UserNotFound(id))`;
+
+const pillars = [
+	{
+		name: 'Tutorials',
+		color: '#ffd84d',
+		text: 'A lesson that takes you from the dependency to your first typed error.',
+		action: 'Start the tutorial',
+		page: 'tutorials/getting-started/',
+	},
+	{
+		name: 'How-to guides',
+		color: '#ff6b6b',
+		text: 'Steps for one task: handle, recover, accumulate, convert, test.',
+		action: 'Find a guide',
+		page: 'how-to/handle-exceptions/',
+	},
+	{
+		name: 'Explanation',
+		color: '#34d39f',
+		text: 'How the Raise DSL works and why it has this shape.',
+		action: 'Read the ideas',
+		page: 'explanation/the-raise-dsl/',
+	},
+	{
+		name: 'Reference',
+		color: '#5ab8ff',
+		text: 'The modules, and the API generated from the sources.',
+		action: 'Open the reference',
+		page: 'reference/modules/',
+	},
+];
+
+const modules = [
+	{ name: 'core', text: 'The Raise DSL for Scala 3.' },
+	{
+		name: 'cats-raise4s',
+		text: 'The Raise DSL for Scala 3 with some useful Cats data structures.',
+	},
+	{ name: 'munit-raise4s', text: 'MUnit integration for the Raise DSL.' },
+	{ name: 'scalatest-raise4s', text: 'ScalaTest integration for the Raise DSL.' },
+];
+---
+
+{/* `not-content` keeps the styles of the Markdown pages away from this page. */}
+<div class="landing not-content">
+	<section class="hero">
+		<div>
+			<h1 id="_top">Typed errors, <br /><span class="highlight">no wrappers.</span></h1>
+			<p class="lede">
+				The Raise DSL for Scala 3. Your function returns the value and says which error it can raise. The
+				compiler checks the rest.
+			</p>
+			<p class="actions">
+				<a class="button primary" href={href('tutorials/getting-started/')}>Get started</a>
+				<a class="button" href={href('api/')}>API</a>
+			</p>
+			<code class="install">"in.rcard.raise4s" %% "core" % "{import.meta.env.RAISE4S_VERSION}"</code>
+		</div>
+		<div class="hero-code"><Code code={example} lang="scala" /></div>
+	</section>
+
+	<section aria-labelledby="documentation">
+		<p class="eyebrow">Documentation</p>
+		<h2 id="documentation">Four ways in</h2>
+		<ul class="pillars">
+			{
+				pillars.map(({ name, color, text, action, page }) => (
+					<li class="card">
+						<h3 style={`--dot: ${color}`}>{name}</h3>
+						<p>{text}</p>
+						<a href={href(page)}>
+							{action} <span aria-hidden="true">→</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section aria-labelledby="modules">
+		<p class="eyebrow">Modules</p>
+		<h2 id="modules">Take what you need</h2>
+		<ul class="modules card">
+			{
+				modules.map(({ name, text }) => (
+					<li>
+						<code>{name}</code>
+						<span>{text}</span>
+					</li>
+				))
+			}
+		</ul>
+		<a href={href('reference/modules/')}>
+			See the modules <span aria-hidden="true">→</span>
+		</a>
+	</section>
+</div>
+
+<style>
+	.landing {
+		padding-block: 4.3rem 2.5rem;
+	}
+
+	section + section {
+		margin-top: 3.7rem;
+	}
+
+	.hero {
+		display: grid;
+		gap: 2.5rem;
+		align-items: center;
+	}
+
+	.hero > * {
+		min-width: 0;
+	}
+
+	h1 {
+		font-size: clamp(2.6rem, 11vw, 4.25rem);
+		line-height: 1.05;
+		letter-spacing: -0.025em;
+	}
+
+	.highlight {
+		padding-inline: 10px;
+		border-radius: 8px;
+		background: var(--r4s-sun);
+		color: var(--r4s-ink);
+		white-space: nowrap;
+	}
+
+	.lede {
+		max-width: 34rem;
+		margin-top: 1.25rem;
+		color: var(--r4s-muted);
+		font-size: 1.25rem;
+		line-height: 1.6;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.75rem;
+	}
+
+	.install {
+		display: inline-block;
+		max-width: 100%;
+		margin-top: 1.5rem;
+		padding: 8px 14px;
+		border: 2px dashed var(--r4s-line-strong);
+		border-radius: 10px;
+		background: var(--r4s-surface-2);
+		color: var(--r4s-text);
+		font-size: 0.9375rem;
+		overflow-wrap: anywhere;
+	}
+
+	.hero-code :global(pre) {
+		box-shadow: 5px 5px 0 var(--r4s-brand);
+	}
+
+	h2 {
+		margin-top: 0.75rem;
+		font-size: 2.1875rem;
+	}
+
+	.eyebrow {
+		font-size: 0.875rem;
+	}
+
+	ul {
+		margin-top: 1.9rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	.pillars {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+		gap: 1.25rem;
+	}
+
+	.pillars .card {
+		padding: 1.4rem 1.25rem;
+	}
+
+	h3 {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 1.3125rem;
+	}
+
+	h3::before {
+		content: '';
+		width: 14px;
+		height: 14px;
+		border: 2px solid var(--r4s-ink);
+		border-radius: 50%;
+		background: var(--dot);
+	}
+
+	.pillars p {
+		margin-block: 0.75rem;
+		color: var(--r4s-muted);
+		font-size: 1rem;
+		line-height: 1.45;
+	}
+
+	section a:not(.button) {
+		color: var(--sl-color-text-accent);
+		font-size: 1.0625rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	section a:not(.button):hover {
+		text-decoration: underline;
+	}
+
+	.modules.card {
+		margin-bottom: 1.25rem;
+	}
+
+	.modules li {
+		display: grid;
+		gap: 0.25rem 1.5rem;
+		padding: 0.9rem 1.25rem;
+	}
+
+	.modules li + li {
+		border-top: 2px solid var(--sl-color-hairline);
+	}
+
+	.modules code {
+		font-weight: 700;
+	}
+
+	.modules span {
+		color: var(--r4s-muted);
+	}
+
+	@media (min-width: 50rem) {
+		.hero {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+		}
+
+		.modules li {
+			grid-template-columns: 13rem 1fr;
+		}
+	}
+</style>

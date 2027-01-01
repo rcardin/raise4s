@@ -87,3 +87,13 @@ project/plugins/project/
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 
 
+### Documentation site
+website/node_modules/
+website/dist/
+website/.astro/
+# Copied by website/scripts/copy-api.mjs
+website/public/api/
+website/public/fonts/
+
+# Local notes and mockups of the design sessions
+.superpowers/
