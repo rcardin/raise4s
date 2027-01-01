@@ -9,8 +9,7 @@ import { codeTheme, raiseSyntax } from './src/styles/code-theme.mjs';
 const version = currentVersion();
 
 export default defineConfig({
-	site: 'https://rcardin.github.io',
-	base: '/raise4s',
+	site: 'https://raise4s.io',
 	markdown: { remarkPlugins: [[remarkVersion, { version }]] },
 	// The landing page is a component, and remark does not read it.
 	vite: { define: { 'import.meta.env.RAISE4S_VERSION': JSON.stringify(version) } },
@@ -53,7 +52,7 @@ export default defineConfig({
 			},
 			plugins: [
 				// The Scaladoc is not a page of Starlight. `npm run check` follows the links to it.
-				starlightLinksValidator({ exclude: ['/raise4s/api/**'] }),
+				starlightLinksValidator({ exclude: ['/api/**'] }),
 			],
 			sidebar: [
 				{ label: 'Tutorials', items: ['tutorials/getting-started'] },

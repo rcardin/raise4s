@@ -7,4 +7,4 @@
 
 Integration of the Raise DSL with the MUnit testing framework.
 
-The documentation is at <https://rcardin.github.io/raise4s/how-to/test-with-munit/>.
+The documentation is at <https://raise4s.io/how-to/test-with-munit/>.

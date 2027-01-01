@@ -9,14 +9,14 @@ Raise4s is a library for typed errors in Scala 3. The signature of a function sh
 
 Available modules are:
 
-* [`core`](https://rcardin.github.io/raise4s/tutorials/getting-started/): The Raise DSL for Scala 3.
-* [`cats-raise4s`](https://rcardin.github.io/raise4s/how-to/use-with-cats/): The Raise DSL for Scala 3 with some useful Cats data structures.
-* [`munit-raise4s`](https://rcardin.github.io/raise4s/how-to/test-with-munit/): MUnit integration for the Raise DSL.
-* [`scalatest-raise4s`](https://rcardin.github.io/raise4s/how-to/test-with-scalatest/): ScalaTest integration for the Raise DSL.
+* [`core`](https://raise4s.io/tutorials/getting-started/): The Raise DSL for Scala 3.
+* [`cats-raise4s`](https://raise4s.io/how-to/use-with-cats/): The Raise DSL for Scala 3 with some useful Cats data structures.
+* [`munit-raise4s`](https://raise4s.io/how-to/test-with-munit/): MUnit integration for the Raise DSL.
+* [`scalatest-raise4s`](https://raise4s.io/how-to/test-with-scalatest/): ScalaTest integration for the Raise DSL.
 
 ## Documentation
 
-The guides, the reference and the API are on the site of the library: <https://rcardin.github.io/raise4s/>.
+The guides, the reference and the API are on the site of the library: <https://raise4s.io/>.
 
 ## Contributing
 

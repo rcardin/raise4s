@@ -3,7 +3,7 @@ title: Test with MUnit
 description: Test functions that can raise errors with MUnit.
 ---
 
-Add the `munit-raise4s` module to your build first. The page [Modules](/raise4s/reference/modules/) has the line to add.
+Add the `munit-raise4s` module to your build first. The page [Modules](/reference/modules/) has the line to add.
 
 The library let you test functions that can raise errors with the `munit` testing framework. Please refer to the [mUnit documentation](https://scalameta.org/munit/) for more general information about the testing framework.
 

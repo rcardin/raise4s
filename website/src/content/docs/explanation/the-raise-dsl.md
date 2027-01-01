@@ -5,7 +5,7 @@ description: Where the library comes from, and how a function that raises errors
 
 Initially, the library was a port of the Raise DSL from the Arrow Kt Kotlin library. Now, it has diverged from the original library and has become a new library, implementing the effect of failing with a typed error. The API is aligned with the `Raise` effect of the [yaes](https://github.com/yaes-io/yaes) library.
 
-The page [Getting started](/raise4s/tutorials/getting-started/) defines the `findUserById` function and the types that the examples use.
+The page [Getting started](/tutorials/getting-started/) defines the `findUserById` function and the types that the examples use.
 
 The `Raise { ... }` function lifts a block of code into the context `Raise[E] ?=> A`:
 
@@ -21,7 +21,7 @@ def userNotFound: User raises UserNotFound = Raise.raise(UserNotFound("42"))
 
 One advantage of the `Raise[E]` context is that the return type of the function shows only the happy path. This is important when we compose functions that can raise errors.
 
-As the [compiler error](/raise4s/tutorials/getting-started/#the-raise-dsl-in-scala) shows, the Raise DSL uses implicit resolution. To execute a function that uses the Raise DSL, we must supply an instance of the `Raise[E]` type for the error type `E`. The most generic way to do this is the `fold` function. The function has three parameter lists:
+As the [compiler error](/tutorials/getting-started/#the-raise-dsl-in-scala) shows, the Raise DSL uses implicit resolution. To execute a function that uses the Raise DSL, we must supply an instance of the `Raise[E]` type for the error type `E`. The most generic way to do this is the `fold` function. The function has three parameter lists:
 
 ```scala
 Raise.fold {

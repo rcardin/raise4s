@@ -3,7 +3,7 @@ title: Test with ScalaTest
 description: Test functions that can raise errors with ScalaTest.
 ---
 
-Add the `scalatest-raise4s` module to your build first. The page [Modules](/raise4s/reference/modules/) has the line to add.
+Add the `scalatest-raise4s` module to your build first. The page [Modules](/reference/modules/) has the line to add.
 
 The library lets you test functions that can raise errors with the ScalaTest testing framework. Please refer to the [ScalaTest documentation](https://www.scalatest.org/) for more general information about the testing framework.
 

@@ -7,20 +7,20 @@ import { checkDist } from '../scripts/check-dist.mjs';
 import { runScript, websiteCopy } from './script-fixture.mjs';
 import { tempDir } from './temp-dir.mjs';
 
-const apiPage = '<head><link rel="stylesheet" href="/raise4s/api-theme.css"></head>';
+const apiPage = '<head><link rel="stylesheet" href="/api-theme.css"></head>';
 const page = (body) => `<!doctype html><html><head></head><body>${body}</body></html>`;
 
 const landing = page(`
 	<h1 id="_top">Typed errors,<br><span>no wrappers.</span></h1>
 	<p>The Raise DSL for Scala 3. Your function returns the value and says which error it can
 	raise. The compiler checks the rest.</p>
-	<a href="/raise4s/tutorials/getting-started/">Get started</a>
-	<a href="/raise4s/api/">API</a>
+	<a href="/tutorials/getting-started/">Get started</a>
+	<a href="/api/">API</a>
 	<code>"in.rcard.raise4s" %% "core" % "1.2.3"</code>
 	<pre><span>def</span> findUserById(id: String)</pre>
-	<a href="/raise4s/how-to/handle-exceptions/">Find a guide</a>
-	<a href="/raise4s/explanation/the-raise-dsl/">Read the ideas</a>
-	<a href="/raise4s/reference/modules/">Open the reference</a>
+	<a href="/how-to/handle-exceptions/">Find a guide</a>
+	<a href="/explanation/the-raise-dsl/">Read the ideas</a>
+	<a href="/reference/modules/">Open the reference</a>
 `);
 
 /** The smallest site that passes, with the given files on top. `null` removes a file. */
@@ -82,11 +82,11 @@ test('the landing page has its headline, its sentence, its example and its links
 		['no wrappers.', 'does not show no wrappers.'],
 		['The compiler checks the rest.', `does not show ${sentence}`],
 		['findUserById', 'does not show findUserById'],
-		['/raise4s/tutorials/getting-started/', 'has no link to /raise4s/tutorials/getting-started/'],
-		['/raise4s/api/', 'has no link to /raise4s/api/'],
-		['/raise4s/how-to/handle-exceptions/', 'has no link to /raise4s/how-to/handle-exceptions/'],
-		['/raise4s/explanation/the-raise-dsl/', 'has no link to /raise4s/explanation/the-raise-dsl/'],
-		['/raise4s/reference/modules/', 'has no link to /raise4s/reference/modules/'],
+		['/tutorials/getting-started/', 'has no link to /tutorials/getting-started/'],
+		['/api/', 'has no link to /api/'],
+		['/how-to/handle-exceptions/', 'has no link to /how-to/handle-exceptions/'],
+		['/explanation/the-raise-dsl/', 'has no link to /explanation/the-raise-dsl/'],
+		['/reference/modules/', 'has no link to /reference/modules/'],
 	]) {
 		assert.deepEqual(problems({ 'index.html': landing.replace(part, '') }), [`index.html: ${problem}`]);
 	}
@@ -94,33 +94,27 @@ test('the landing page has its headline, its sentence, its example and its links
 
 test('a link to an absent page is named, in any element', () => {
 	for (const [body, link] of [
-		['<a href="/raise4s/how-to/nope/">x</a>', '/raise4s/how-to/nope/'],
+		['<a href="/how-to/nope/">x</a>', '/how-to/nope/'],
 		['<a href="../../how-to/nope/">x</a>', '../../how-to/nope/'],
-		['<a href=/raise4s/how-to/nope/>x</a>', '/raise4s/how-to/nope/'],
-		['<img src="/raise4s/how-to/nope/">', '/raise4s/how-to/nope/'],
+		['<a href=/how-to/nope/>x</a>', '/how-to/nope/'],
+		['<img src="/how-to/nope/">', '/how-to/nope/'],
 		[
-			'<a href="https://rcardin.github.io/raise4s/how-to/nope/">x</a>',
-			'https://rcardin.github.io/raise4s/how-to/nope/',
+			'<a href="https://raise4s.io/how-to/nope/">x</a>',
+			'https://raise4s.io/how-to/nope/',
 		],
 	]) {
 		assert.deepEqual(problems(withBody(body)), [`reference/modules/index.html: broken link ${link}`]);
 	}
 });
 
-test('a link that ignores the base path is a problem, also when the page exists', () => {
-	assert.deepEqual(problems(withBody('<a href="/how-to/handle-exceptions/">x</a>')), [
-		'reference/modules/index.html: link /how-to/handle-exceptions/ is outside the base path /raise4s/',
-	]);
-});
-
 test('a fragment must name an element of the target page', () => {
-	assert.deepEqual(problems(withBody('<a href="/raise4s/how-to/handle-exceptions/#fatal-errors">x</a>')), []);
+	assert.deepEqual(problems(withBody('<a href="/how-to/handle-exceptions/#fatal-errors">x</a>')), []);
 	assert.deepEqual(problems(withBody('<h2 id="here">x</h2><a href="#here">x</a>')), []);
 	assert.deepEqual(problems(withBody('<a href="#nope">x</a>')), [
 		'reference/modules/index.html: broken link #nope: reference/modules/index.html has no element with this id',
 	]);
-	assert.deepEqual(problems(withBody('<a href="/raise4s/how-to/handle-exceptions/#nope">x</a>')), [
-		'reference/modules/index.html: broken link /raise4s/how-to/handle-exceptions/#nope: how-to/handle-exceptions/index.html has no element with this id',
+	assert.deepEqual(problems(withBody('<a href="/how-to/handle-exceptions/#nope">x</a>')), [
+		'reference/modules/index.html: broken link /how-to/handle-exceptions/#nope: how-to/handle-exceptions/index.html has no element with this id',
 	]);
 });
 
@@ -146,7 +140,7 @@ test('the Scaladoc pages and their stylesheet must be there', () => {
 	}
 	for (const name of ['api/index.html', 'api/in/rcard/raise4s.html']) {
 		assert.deepEqual(problems({ [name]: '<head></head>' }), [
-			`${name}: has no link to the stylesheet /raise4s/api-theme.css`,
+			`${name}: has no link to the stylesheet /api-theme.css`,
 		]);
 	}
 });

@@ -7,8 +7,8 @@ import { API_THEME, stylesheetLink } from './copy-api.mjs';
 import { VERSION_TOKEN } from './remark-version.mjs';
 import { currentVersion } from './version.mjs';
 
-const ORIGIN = 'https://rcardin.github.io';
-const BASE = '/raise4s/';
+const ORIGIN = 'https://raise4s.io';
+const BASE = '/';
 
 const LANDING_TEXT = [
 	'Typed errors,',
@@ -79,7 +79,6 @@ export function checkDist({ dist, version }) {
 		const url = URL.parse(link, `${ORIGIN}${BASE}${from}`);
 		if (url === null) return `broken link ${link}`;
 		if (url.origin !== ORIGIN) return undefined;
-		if (!url.pathname.startsWith(BASE)) return `link ${link} is outside the base path ${BASE}`;
 		const target = targetOf(url.pathname);
 		if (target === undefined) return `broken link ${link}`;
 		const id = decodeURIComponent(url.hash.slice(1));

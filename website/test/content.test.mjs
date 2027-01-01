@@ -56,7 +56,7 @@ test('a code example and a paragraph are in one place only', () => {
 
 test('each link from a README to the site has a page', () => {
 	for (const file of readmes) {
-		const links = [...read(file).matchAll(/https:\/\/rcardin\.github\.io\/raise4s\/([\w./-]*?)\/?[>)]/g)];
+		const links = [...read(file).matchAll(/https:\/\/raise4s\.io\/([\w./-]*?)\/?[>)]/g)];
 		assert.notEqual(links.length, 0, nameOf(file));
 		for (const [, slug] of links) {
 			assert.ok(slug === '' || existsSync(join(docs, `${slug}.md`)), `${nameOf(file)}: ${slug}`);

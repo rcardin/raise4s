@@ -3,7 +3,7 @@ title: Use Raise4s with Cats
 description: Use the Cats type classes and data types with the Raise DSL.
 ---
 
-Add the `cats-raise4s` module to your build first. The page [Modules](/raise4s/reference/modules/) has the line to add.
+Add the `cats-raise4s` module to your build first. The page [Modules](/reference/modules/) has the line to add.
 
 In general, the integration lets you use the _Cats_ type classes and data types with the _Raise_ DSL.
 
@@ -276,4 +276,4 @@ val block: List[Int] raises NonEmptyList[String] =
 
 For production code, the granular imports are better.
 
-If your code uses the old API of this module, see [Changes in the `cats-raise4s` module](/raise4s/how-to/migrate-from-0.5.0/#changes-in-the-cats-raise4s-module).
+If your code uses the old API of this module, see [Changes in the `cats-raise4s` module](/how-to/migrate-from-0.5.0/#changes-in-the-cats-raise4s-module).

@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const API_THEME = '/raise4s/api-theme.css';
+export const API_THEME = '/api-theme.css';
 
 export const stylesheetLink = (href) => `<link rel="stylesheet" href="${href}">`;
 
