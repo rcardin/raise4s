@@ -50,6 +50,7 @@ const rebuilt = [
 	'public/favicon.svg',
 	'src/styles/code-theme.mjs',
 	'astro.config.mjs',
+	'src/components/Landing.astro',
 ];
 
 /** The parts of the old look in this text: its fonts, its colours, its round and lifted shapes. */
@@ -92,4 +93,18 @@ test('the code theme has the colours of the two rails', async () => {
 	assert.equal(of('entity.name.type'), '#e4ebe5');
 	assert.equal(of('keyword.other.infix.raise4s'), '#ff7b76');
 	assert.equal(of('variable.other.object.raise4s'), '#ff7b76');
+});
+
+test('the landing page has the rails diagram with a description', () => {
+	const page = read('src/components/Landing.astro');
+	assert.match(page, /<svg[^>]*viewBox="0 0 1160 170"[^>]*role="img"/);
+	assert.ok(page.includes('At Raise.raise a switch sends the computation to the red rail.'));
+	for (const label of ['findUserById', 'Raise.raise', 'recover', 'value: User', 'error: Error']) {
+		assert.ok(page.includes(`>${label}</text>`), label);
+	}
+});
+
+// Green and red have a meaning. A colour for each pillar would be decoration.
+test('the pillars have no colour of their own', () => {
+	assert.doesNotMatch(read('src/components/Landing.astro'), /color: '#/);
 });
