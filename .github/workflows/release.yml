@@ -6,12 +6,23 @@
 #
 # The manual trigger deploys the site again, for example after a failure of GitHub Pages. Start it
 # from `main`. It takes the scripts from that branch, but it builds the latest stable tag that is on
-# Maven Central and never the branch.
+# Maven Central and not the branch.
+#
+# The source `main` of the manual trigger is the one exception. It builds the site from `main`, for
+# a change to the site that must not wait for a release, such as a new look. The pages of `main`
+# can describe code that is not released, so use it only when the library did not change after the
+# latest release.
 name: Release
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      source:
+        description: What the site is built from
+        type: choice
+        options: [release, main]
+        default: release
 jobs:
   publish:
     if: github.event_name == 'push'
@@ -50,11 +61,22 @@ jobs:
           # The version of the site comes from the tags.
           fetch-depth: 0
       - name: Move to the latest published release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.source != 'main'
         run: |
           tag=$(website/bin/latest-release)
           website/bin/check-published "${tag#v}"
           git checkout --detach "$tag"
+      # The site of `main` names the latest release in its install lines, so that release must be on
+      # Maven Central.
+      - name: Stay on main
+        if: github.event_name == 'workflow_dispatch' && inputs.source == 'main'
+        run: |
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::error::the source main needs a start from main, not from $GITHUB_REF_NAME"
+            exit 1
+          fi
+          tag=$(website/bin/latest-release)
+          website/bin/check-published "${tag#v}"
       - name: Check that the release has a site
         run: |
           if [ ! -f website/package.json ]; then

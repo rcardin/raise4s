@@ -33,7 +33,18 @@ const usesOf = (job) => job.steps.map((step) => step.uses ?? '').filter(Boolean)
 const indexOf = (job, part) => job.steps.findIndex((step) => JSON.stringify(step).includes(part));
 
 test('only a release tag or a manual start runs the release workflow', () => {
-	assert.deepEqual(release.on, { push: { tags: ['v*'] }, workflow_dispatch: null });
+	assert.deepEqual(Object.keys(release.on), ['push', 'workflow_dispatch']);
+	assert.deepEqual(release.on.push, { tags: ['v*'] });
+});
+
+// The site shows released code. A manual start builds `main` only when the person asks for it.
+test('a manual start builds the latest release unless the person selects main', () => {
+	assert.deepEqual(release.on.workflow_dispatch.inputs.source, {
+		description: 'What the site is built from',
+		type: 'choice',
+		options: ['release', 'main'],
+		default: 'release',
+	});
 });
 
 test('each tag publishes the library, release candidates included, and a manual start does not', () => {
@@ -66,7 +77,50 @@ test('the deploy runs only after a good site build', () => {
 	for (const result of ['failure', 'cancelled', 'skipped']) assert.ok(!after(result), result);
 });
 
-const select = build.steps.findIndex((step) => step.if === "github.event_name == 'workflow_dispatch'");
+const select = build.steps.findIndex(
+	(step) => step.if === "github.event_name == 'workflow_dispatch' && inputs.source != 'main'",
+);
+const fromMain = build.steps.findIndex(
+	(step) => step.if === "github.event_name == 'workflow_dispatch' && inputs.source == 'main'",
+);
+
+/** Runs the step of a manual start that builds `main`, started from the given branch. */
+function buildMain(ref, curlExit = 0) {
+	const cwd = repository({ tags: ['v0.5.0', 'v0.6.0'] });
+	cpSync(join(import.meta.dirname, '..', 'bin'), join(cwd, 'website', 'bin'), { recursive: true });
+	const fakes = tempDir();
+	writeFileSync(join(fakes, 'curl'), `#!/bin/sh\nexit ${curlExit}\n`, { mode: 0o755 });
+	const commit = () => execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' });
+	const before = commit();
+	// The runner starts a step with the same `-e` flag.
+	const step = spawnSync('bash', ['-e', '-c', build.steps[fromMain].run], {
+		cwd,
+		encoding: 'utf8',
+		env: { ...process.env, PATH: `${fakes}:${process.env.PATH}`, GITHUB_REF_NAME: ref },
+	});
+	return { ...step, moved: commit() !== before };
+}
+
+test('the source main builds the commit of main and does not move to a tag', () => {
+	assert.notEqual(fromMain, -1);
+	assert.ok(fromMain < indexOf(build, 'website/package.json'));
+	const step = buildMain('main');
+	assert.equal(step.status, 0, step.stderr);
+	assert.ok(!step.moved);
+});
+
+test('the source main stops a start from another branch', () => {
+	const step = buildMain('issue-146');
+	assert.equal(step.status, 1);
+	assert.equal(step.stdout, '::error::the source main needs a start from main, not from issue-146\n');
+});
+
+// The site of main names the latest release in its install lines, so that release must exist.
+test('the source main stops when Maven Central does not have the release that the site names', () => {
+	const step = buildMain('main', 22);
+	assert.equal(step.status, 1);
+	assert.match(step.stdout, /0\.6\.0 is not on Maven Central/);
+});
 
 /**
  * Runs the step that selects the release of a manual start, in a repository whose HEAD is not at the
@@ -135,7 +189,7 @@ test('a release with no site stops the site build with a message that names the 
 	assert.equal(withSite.status, 0);
 });
 
-const tagCheck = build.steps.findIndex((step) => step.run?.includes('GITHUB_REF_NAME'));
+const tagCheck = build.steps.findIndex((step) => step.run?.includes('the pushed tag is'));
 
 /** Runs the step that compares the pushed tag with the version of the site. */
 function checkTag(tags, ref) {
