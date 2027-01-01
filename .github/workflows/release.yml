@@ -15,7 +15,7 @@ on:
 jobs:
   publish:
     if: github.event_name == 'push'
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +41,7 @@ jobs:
         (github.event_name == 'push' && needs.publish.result == 'success' && !contains(github.ref_name, '-')) ||
         (github.event_name == 'workflow_dispatch' && needs.publish.result == 'skipped')
       ) }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -100,7 +100,7 @@ jobs:
     needs: site-build
     # On the manual trigger `publish` is skipped, and the default check then skips this job too.
     if: ${{ !cancelled() && needs.site-build.result == 'success' }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     permissions:
       pages: write
       id-token: write
