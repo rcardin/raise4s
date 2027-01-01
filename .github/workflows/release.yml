@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -73,7 +73,7 @@ jobs:
             echo "::error::the pushed tag is $GITHUB_REF_NAME but the site would show v$version: a release tag must be vX.Y.Z and the highest stable tag in its history"
             exit 1
           fi
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
