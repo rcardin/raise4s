@@ -20,8 +20,6 @@ export default defineConfig({
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/rcardin/raise4s' }],
 			editLink: { baseUrl: 'https://github.com/rcardin/raise4s/edit/main/website/' },
 			customCss: [
-				'@fontsource-variable/fredoka',
-				'@fontsource-variable/nunito',
 				'@fontsource-variable/jetbrains-mono',
 				'./src/styles/custom.css',
 			],

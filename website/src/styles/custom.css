@@ -3,45 +3,42 @@
  * Starlight.
  */
 
-/* The dark theme. In Starlight it is the default. */
+/* The dark theme. In Starlight it is the default. Green is the value and red is the error. */
 :root,
 ::backdrop {
-	/* These three do not change with the theme. */
-	--r4s-brand: #ff6b6b;
-	--r4s-ink: #1d1b3a;
-	--r4s-sun: #ffd84d;
+	--r4s-bg: #0e1210;
+	--r4s-surface: #151b17;
+	--r4s-line: #2c3830;
+	--r4s-text: #e4ebe5;
+	--r4s-text-2: #c3cec6;
+	--r4s-muted: #a7b5ab;
+	--r4s-ok: #4ade80;
+	--r4s-err: #ff5c57;
+	--r4s-err-text: #ff7b76;
+	--r4s-ok-tint: #12261a;
+	--r4s-err-tint: #2c1514;
+	--r4s-on-ok: #0e1210;
 
-	--r4s-text: #f2f0ff;
-	--r4s-muted: #b3aed6;
-	--r4s-surface: #1e1b4b;
-	--r4s-surface-2: #2a2660;
-	--r4s-line: #2e2a62;
-	--r4s-line-strong: #3e3980;
-	--r4s-current: #3a2740;
-	--r4s-note: #1b2450;
-	--r4s-shadow-sticker: 3px 3px 0 #0b0a1c;
-	--r4s-font-display: 'Fredoka Variable', 'Nunito Variable', system-ui, sans-serif;
-
-	--sl-font: 'Nunito Variable', system-ui, sans-serif;
+	--sl-font: 'JetBrains Mono Variable', ui-monospace, monospace;
 	--sl-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
 	--sl-color-white: var(--r4s-text);
 	--sl-color-gray-1: var(--r4s-text);
-	--sl-color-gray-2: var(--r4s-text);
+	--sl-color-gray-2: var(--r4s-text-2);
 	--sl-color-gray-3: var(--r4s-muted);
-	--sl-color-gray-4: #8f8bc0;
-	--sl-color-gray-5: var(--r4s-line-strong);
+	--sl-color-gray-4: var(--r4s-muted);
+	--sl-color-gray-5: var(--r4s-line);
 	--sl-color-gray-6: var(--r4s-line);
 	--sl-color-black: var(--r4s-surface);
-	--sl-color-accent-low: var(--r4s-current);
-	--sl-color-accent: var(--r4s-brand);
-	--sl-color-accent-high: #ffb3b3;
-	--sl-color-text-accent: var(--sl-color-accent-high);
-	--sl-color-text-invert: var(--r4s-ink);
-	--sl-color-bg: #14122b;
-	--sl-color-bg-nav: var(--sl-color-bg);
-	--sl-color-bg-sidebar: var(--sl-color-bg);
-	--sl-color-bg-inline-code: var(--r4s-surface-2);
+	--sl-color-accent-low: var(--r4s-ok-tint);
+	--sl-color-accent: var(--r4s-ok);
+	--sl-color-accent-high: var(--r4s-ok);
+	--sl-color-text-accent: var(--r4s-ok);
+	--sl-color-text-invert: var(--r4s-on-ok);
+	--sl-color-bg: var(--r4s-bg);
+	--sl-color-bg-nav: var(--r4s-bg);
+	--sl-color-bg-sidebar: var(--r4s-bg);
+	--sl-color-bg-inline-code: var(--r4s-err-tint);
 	--sl-color-hairline-light: var(--r4s-line);
 	--sl-color-hairline: var(--r4s-line);
 	--sl-color-hairline-shade: var(--r4s-line);
@@ -49,33 +46,26 @@
 	--sl-nav-height: 4.125rem;
 	--sl-sidebar-width: 18.125rem;
 	--sl-sidebar-pad-x: 1.25rem;
-	--sl-text-h1: 2.25rem;
-	--sl-text-h2: 1.75rem;
-	--sl-text-h3: 1.375rem;
-	--sl-text-h4: 1.125rem;
+	--sl-text-h1: 1.875rem;
+	--sl-text-h2: 1.5rem;
+	--sl-text-h3: 1.25rem;
+	--sl-text-h4: 1.0625rem;
 }
 
 :root[data-theme='light'],
 [data-theme='light'] ::backdrop {
-	--r4s-text: #1d1b3a;
-	--r4s-muted: #5f5c7d;
+	--r4s-bg: #f5f7f4;
 	--r4s-surface: #ffffff;
-	--r4s-surface-2: #fff3cf;
-	--r4s-line: #ece7f8;
-	--r4s-line-strong: #1d1b3a;
-	--r4s-current: #ffe3e3;
-	--r4s-note: #eef7ff;
-	--r4s-shadow-sticker: 3px 3px 0 var(--r4s-ink);
-
-	--sl-color-gray-4: #8a86ab;
-	--sl-color-gray-5: #d9d2f0;
-	--sl-color-accent-low: #ffecec;
-	--sl-color-accent: #c0392b;
-	--sl-color-accent-high: #8f2a1f;
-	--sl-color-text-accent: var(--sl-color-accent);
-	--sl-color-text-invert: #ffffff;
-	--sl-color-bg: #fffbf2;
-	--sl-color-bg-inline-code: #ffecec;
+	--r4s-line: #cfd8d1;
+	--r4s-text: #121714;
+	--r4s-text-2: #3a453e;
+	--r4s-muted: #55625a;
+	--r4s-ok: #0a7a45;
+	--r4s-err: #c4161c;
+	--r4s-err-text: #c4161c;
+	--r4s-ok-tint: #dff3e6;
+	--r4s-err-tint: #fbe3e1;
+	--r4s-on-ok: #ffffff;
 }
 
 /* The width of the landing page. The other pages have a sidebar. */
@@ -86,7 +76,7 @@
 @media (min-width: 50rem) {
 	:root {
 		--sl-nav-pad-x: 2rem;
-		--sl-text-h1: 2.8125rem;
+		--sl-text-h1: 2.25rem;
 	}
 }
 
@@ -111,6 +101,12 @@ body {
 	-webkit-font-smoothing: auto;
 }
 
+/* One focus mark for each item that the keyboard can reach. */
+:focus-visible {
+	outline: 2px solid var(--r4s-ok);
+	outline-offset: 2px;
+}
+
 h1,
 h2,
 h3,
@@ -118,34 +114,29 @@ h4,
 h5,
 h6 {
 	color: var(--r4s-text);
-	font-family: var(--r4s-font-display);
-	font-weight: 700;
+	font-weight: 800;
 	line-height: 1.2;
-	letter-spacing: -0.01em;
+	letter-spacing: -0.02em;
 }
 
 .sl-markdown-content {
-	font-size: 1.0625rem;
+	font-size: 0.9375rem;
 	line-height: 1.6;
 }
 
 .eyebrow {
-	color: var(--sl-color-text-accent);
-	font-family: var(--r4s-font-display);
-	font-size: 0.8125rem;
-	font-weight: 600;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	color: var(--r4s-muted);
+	font-size: 0.75rem;
 }
 
 .sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
 	padding: 0.15rem 0.4rem;
-	border-radius: 6px;
+	border-radius: 0;
 	/* A long name can break over two lines. Each part keeps its own box. */
 	-webkit-box-decoration-break: clone;
 	box-decoration-break: clone;
-	color: var(--sl-color-text-accent);
-	font-size: 0.875em;
+	color: var(--r4s-err-text);
+	font-size: 0.9375em;
 }
 
 /*
@@ -167,68 +158,55 @@ h6 {
 	padding-inline-end: 0.4rem;
 }
 
-/* ---------- buttons, cards and asides ---------- */
+/* ---------- asides ---------- */
 
-.button {
-	display: inline-block;
-	padding: 0.5rem 1.375rem;
-	border: 2px solid var(--r4s-ink);
-	border-radius: 999px;
-	background: #ffffff;
-	box-shadow: var(--r4s-shadow-sticker);
-	color: var(--r4s-ink);
-	font-family: var(--r4s-font-display);
-	font-size: 1.0625rem;
-	font-weight: 600;
-	text-decoration: none;
-	transition:
-		transform 0.15s ease,
-		box-shadow 0.15s ease;
-}
-
-.button:hover {
-	transform: translate(-1px, -1px);
-}
-
-.button.primary {
-	background: var(--r4s-brand);
-}
-
-.card,
-.pagination-links a {
-	border: 2px solid var(--r4s-line-strong);
-	border-radius: 18px;
-	background: var(--r4s-surface);
-	box-shadow: var(--r4s-shadow-sticker);
-}
-
+/* The gutter: a bar in the colour of the rail, at the left of a line with the tint of that rail. */
 .starlight-aside {
-	border: 2px solid var(--sl-color-asides-border);
-	border-radius: 18px;
+	border: 0;
+	border-inline-start: 12px solid var(--sl-color-asides-border);
+	background: var(--r4s-ok-tint);
+	color: var(--r4s-text);
 }
 
-.starlight-aside--note {
-	--sl-color-asides-border: #5ab8ff;
-	--sl-color-asides-text-accent: var(--r4s-text);
-	background: var(--r4s-note);
+.starlight-aside--note,
+.starlight-aside--tip {
+	--sl-color-asides-border: var(--r4s-ok);
+	--sl-color-asides-text-accent: var(--r4s-ok);
+}
+
+.starlight-aside--caution,
+.starlight-aside--danger {
+	--sl-color-asides-border: var(--r4s-err);
+	--sl-color-asides-text-accent: var(--r4s-err-text);
+	background: var(--r4s-err-tint);
+}
+
+.starlight-aside__title {
+	font-size: 0.9375rem;
+	font-weight: 700;
+	text-transform: lowercase;
+}
+
+.starlight-aside__icon {
+	display: none;
 }
 
 /* ---------- header and search ---------- */
 
 .page > .header {
-	border-bottom: 2px solid var(--r4s-line-strong);
+	border-bottom: 1px solid var(--r4s-line);
 }
 
 @media (min-width: 50rem) {
 	site-search button[data-open-modal] {
 		max-width: none;
-		padding-inline: 1rem;
-		border: 2px solid var(--r4s-line-strong);
-		border-radius: 999px;
-		background: var(--r4s-surface);
+		padding-inline: 0.75rem;
+		border: 1px solid var(--r4s-line);
+		border-radius: 0;
+		background: transparent;
 		color: var(--r4s-muted);
-		font-size: 0.9375rem;
-		font-weight: 600;
+		font-size: 0.875rem;
+		text-transform: lowercase;
 	}
 
 	/* The approved design has no icon in the wide box. */
@@ -238,31 +216,28 @@ h6 {
 }
 
 site-search button > kbd {
-	padding: 0.1rem 0.4rem;
-	border: 1.5px solid var(--r4s-line);
-	border-radius: 6px;
-	background: var(--r4s-surface);
+	padding: 0 0.3rem;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
 	color: var(--r4s-muted);
 	gap: 0;
 	font-family: var(--sl-font-mono);
 }
 
 site-search dialog {
-	border: 2px solid var(--r4s-line-strong);
-	background: var(--sl-color-bg);
+	border: 1px solid var(--r4s-line);
+	border-radius: 0;
+	background: var(--r4s-surface);
 }
 
-@media (min-width: 50rem) {
-	site-search dialog {
-		border-radius: 18px;
-		box-shadow: var(--r4s-shadow-sticker);
-	}
+#starlight__search {
+	--pagefind-ui-border-radius: 0;
 }
 
 #starlight__search mark {
-	border-radius: 4px;
-	background: var(--r4s-sun);
-	color: var(--r4s-ink);
+	background: var(--r4s-ok-tint);
+	color: var(--r4s-text);
 }
 
 /* ---------- sidebar ---------- */
@@ -273,7 +248,7 @@ site-search dialog {
 
 @media (min-width: 50rem) {
 	.sidebar-pane {
-		border-inline-end: 2px solid var(--r4s-line);
+		border-inline-end: 1px solid var(--r4s-line);
 	}
 
 	.sidebar-content {
@@ -295,8 +270,10 @@ site-search dialog {
 }
 
 .sidebar-content summary .large {
-	font-family: var(--r4s-font-display);
-	font-size: 1rem;
+	color: var(--r4s-muted);
+	font-size: 0.75rem;
+	font-weight: 400;
+	text-transform: lowercase;
 }
 
 /* The groups are always open in the approved design. */
@@ -311,10 +288,10 @@ site-search dialog {
 }
 
 .sidebar-content ul ul a {
-	padding: 0.35rem 0.625rem;
-	border-radius: 8px;
-	color: var(--r4s-muted);
-	font-size: 0.9688rem;
+	padding: 0.25rem 0.625rem;
+	border-radius: 0;
+	color: var(--r4s-text-2);
+	font-size: 0.875rem;
 }
 
 .sidebar-content ul ul a:hover {
@@ -322,9 +299,14 @@ site-search dialog {
 }
 
 .sidebar-content ul ul a[aria-current='page'] {
-	background: var(--r4s-current);
+	background: var(--r4s-ok-tint);
 	color: var(--r4s-text);
-	font-weight: 800;
+	font-weight: 700;
+}
+
+.sidebar-content ul ul a[aria-current='page']::before {
+	content: '> ';
+	color: var(--r4s-ok);
 }
 
 .sidebar-content a.leaves-site::after {
@@ -349,8 +331,11 @@ site-search dialog {
 
 .pagination-links a {
 	padding: 0.8rem 1rem;
+	border: 1px solid var(--r4s-line);
+	border-radius: 0;
+	background: var(--r4s-surface);
 	color: var(--r4s-muted);
-	font-size: 0.875rem;
+	font-size: 0.8125rem;
 }
 
 .pagination-links a > svg {
@@ -359,9 +344,8 @@ site-search dialog {
 
 .pagination-links .link-title {
 	color: var(--r4s-text);
-	font-family: var(--r4s-font-display);
-	font-size: 1.0625rem;
-	font-weight: 600;
+	font-size: 0.9375rem;
+	font-weight: 700;
 }
 
 .pagination-links [rel='prev'] .link-title::before {
@@ -379,24 +363,27 @@ site-search dialog {
 }
 
 .right-sidebar-panel h2 {
-	font-size: 0.9375rem;
+	color: var(--r4s-muted);
+	font-size: 0.75rem;
+	font-weight: 400;
+	text-transform: lowercase;
 }
 
 .right-sidebar-panel starlight-toc > nav > ul {
 	margin-top: 0.4rem;
-	border-inline-start: 2px solid var(--r4s-line);
+	border-inline-start: 1px solid var(--r4s-line);
 }
 
 .right-sidebar-panel starlight-toc a {
-	margin-inline-start: -2px;
+	margin-inline-start: -1px;
 	border-inline-start: 2px solid transparent;
 	border-radius: 0;
 	color: var(--r4s-muted);
-	font-size: 0.9063rem;
+	font-size: 0.8125rem;
 }
 
 .right-sidebar-panel starlight-toc a[aria-current='true'] {
-	border-color: var(--r4s-brand);
+	border-color: var(--r4s-ok);
 	color: var(--r4s-text);
 	font-weight: 700;
 }
